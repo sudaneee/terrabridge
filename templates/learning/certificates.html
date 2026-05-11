@@ -1,0 +1,5 @@
+﻿{% extends 'dashboard/base_dashboard.html' %}
+{% block dashboard_content %}
+<h4 class="fw-bold mb-4">My Certificates</h4>
+<div class="row g-4">{% for cert in certificates %}<div class="col-md-4"><div class="tb-card p-4 text-center hover-lift"><i class="bi bi-patch-check-fill text-gold fs-1 mb-3 d-block"></i><h6 class="fw-bold mb-1">{{ cert.course.title }}</h6><div class="small text-muted mb-3">Issued: {{ cert.issued_at|date:"F j, Y" }}</div><code class="small d-block mb-3">{{ cert.certificate_id }}</code></div></div>{% empty %}<div class="col-12 text-center py-5"><i class="bi bi-patch-check fs-1 text-muted mb-3 d-block"></i><h5 class="text-muted">No certificates yet. Complete a course to earn one!</h5></div>{% endfor %}</div>
+{% endblock %}

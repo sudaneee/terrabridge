@@ -1,0 +1,138 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% load humanize %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-item active">My Dashboard</li>
+{% endblock %}
+
+{% block dashboard_content %}
+<!-- Welcome -->
+<div class="row align-items-center mb-4">
+    <div class="col">
+        <h4 class="fw-bold mb-1">Hello, {{ user.first_name }}! 🌍</h4>
+        <p class="text-muted mb-0 small">Track your fellowship journey and learning progress.</p>
+    </div>
+    <div class="col-auto">
+        <a href="{% url 'fellowship:apply' %}" class="btn btn-primary btn-sm rounded-pill px-3">
+            <i class="bi bi-send me-1"></i>Apply for Fellowship
+        </a>
+    </div>
+</div>
+
+<!-- Profile Completion Banner -->
+<div class="alert alert-info border-0 rounded-3 mb-4 d-flex align-items-center gap-3 py-3" style="background:rgba(59,130,246,0.08);">
+    <i class="bi bi-person-check-fill text-primary fs-4"></i>
+    <div class="flex-grow-1">
+        <strong>Complete your profile</strong> — A complete profile increases your fellowship application score.
+    </div>
+    <a href="{% url 'accounts:edit_profile' %}" class="btn btn-primary btn-sm rounded-pill px-3">Complete Profile</a>
+</div>
+
+<!-- Applications -->
+{% if my_applications %}
+<div class="tb-card mb-4">
+    <div class="tb-card-header">
+        <h6 class="fw-bold mb-0"><i class="bi bi-file-earmark-text me-2 text-primary"></i>My Applications</h6>
+        <a href="{% url 'fellowship:my_application' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">View All</a>
+    </div>
+    <div class="tb-card-body p-0">
+        <div class="table-responsive">
+            <table class="tb-table">
+                <thead>
+                    <tr><th>Program</th><th>Cohort</th><th>Status</th><th>Tracking ID</th><th>Date</th><th></th></tr>
+                </thead>
+                <tbody>
+                    {% for app in my_applications %}
+                    <tr>
+                        <td class="fw-semibold small">{{ app.cohort.program.name }}</td>
+                        <td class="small text-muted">{{ app.cohort.name }}</td>
+                        <td>
+                            <span class="{% if app.status == 'accepted' %}badge-success{% elif app.status == 'rejected' %}badge-danger{% elif app.status == 'submitted' %}badge-warning{% else %}badge-secondary{% endif %}">
+                                {{ app.get_status_display }}
+                            </span>
+                        </td>
+                        <td class="small" style="font-family:monospace;">{{ app.tracking_id }}</td>
+                        <td class="small text-muted">{{ app.created_at|date:"M j, Y" }}</td>
+                        <td>
+                            {% if app.status != 'submitted' and app.status != 'accepted' and app.status != 'rejected' %}
+                            <a href="{% url 'fellowship:apply' %}" class="btn btn-xs btn-outline-primary" style="font-size:0.75rem; padding:2px 8px;">Continue</a>
+                            {% else %}
+                            <a href="{% url 'fellowship:application_status' app.tracking_id %}" class="btn btn-xs btn-outline-secondary" style="font-size:0.75rem; padding:2px 8px;">View</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Enrolled Courses -->
+{% if my_enrollments %}
+<div class="tb-card mb-4">
+    <div class="tb-card-header">
+        <h6 class="fw-bold mb-0"><i class="bi bi-book me-2 text-success"></i>My Courses</h6>
+        <a href="{% url 'learning:my_courses' %}" class="btn btn-sm btn-outline-success rounded-pill px-3">All Courses</a>
+    </div>
+    <div class="tb-card-body">
+        <div class="row g-3">
+            {% for enrollment in my_enrollments %}
+            <div class="col-md-6">
+                <div class="d-flex gap-3 p-3 rounded-3 border">
+                    {% if enrollment.course.thumbnail %}
+                    <img src="{{ enrollment.course.thumbnail.url }}" alt="" class="rounded-2" width="60" height="60" style="object-fit:cover; flex-shrink:0;">
+                    {% else %}
+                    <div class="rounded-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width:60px; height:60px; background:rgba(11,110,79,0.1);">
+                        <i class="bi bi-book-fill text-success fs-4"></i>
+                    </div>
+                    {% endif %}
+                    <div class="flex-grow-1 min-width-0">
+                        <div class="fw-semibold small mb-1 text-truncate">
+                            <a href="{% url 'learning:course_detail' enrollment.course.slug %}">{{ enrollment.course.title }}</a>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <div class="progress flex-grow-1" style="height:6px; border-radius:3px;">
+                                <div class="progress-bar" style="width:{{ enrollment.progress_percent }}%; background:var(--color-primary);"></div>
+                            </div>
+                            <span class="small text-muted">{{ enrollment.progress_percent }}%</span>
+                        </div>
+                        <div class="small text-muted">{{ enrollment.get_status_display }}</div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Quick Actions -->
+<div class="row g-3">
+    <div class="col-6 col-md-3">
+        <a href="{% url 'fellowship:apply' %}" class="d-block p-3 text-center rounded-3 text-decoration-none h-100" style="background:rgba(11,110,79,0.08); border:1px solid rgba(11,110,79,0.2);">
+            <i class="bi bi-send-fill text-success fs-3 mb-2 d-block"></i>
+            <div class="fw-semibold small">Apply</div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a href="{% url 'learning:courses' %}" class="d-block p-3 text-center rounded-3 text-decoration-none h-100" style="background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.2);">
+            <i class="bi bi-collection-fill text-primary fs-3 mb-2 d-block"></i>
+            <div class="fw-semibold small">Browse Courses</div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a href="{% url 'communications:forum' %}" class="d-block p-3 text-center rounded-3 text-decoration-none h-100" style="background:rgba(139,92,246,0.08); border:1px solid rgba(139,92,246,0.2);">
+            <i class="bi bi-chat-dots-fill fs-3 mb-2 d-block" style="color:#8b5cf6;"></i>
+            <div class="fw-semibold small">Forum</div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a href="{% url 'accounts:edit_profile' %}" class="d-block p-3 text-center rounded-3 text-decoration-none h-100" style="background:rgba(212,160,23,0.08); border:1px solid rgba(212,160,23,0.2);">
+            <i class="bi bi-person-fill-gear text-warning fs-3 mb-2 d-block"></i>
+            <div class="fw-semibold small">My Profile</div>
+        </a>
+    </div>
+</div>
+{% endblock %}

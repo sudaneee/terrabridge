@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip --version)",
+      "Bash(pip install *)",
+      "Bash(django-admin startproject *)",
+      "Bash(python manage.py startapp core)",
+      "Bash(python manage.py startapp website)",
+      "Bash(python manage.py startapp accounts)",
+      "Bash(python manage.py startapp fellowship)",
+      "PowerShell(New-Item *)",
+      "PowerShell(Set-Location \"C:\\\\Users\\\\ismai\\\\OneDrive\\\\Desktop\\\\terraBridge\"; python manage.py check 2>&1 | Where-Object { $_ -notmatch 'ckeditor' -and $_ -notmatch 'WARNINGS' })",
+      "PowerShell(Start-Sleep -Seconds 3; try { $response = Invoke-WebRequest -Uri \"http://localhost:8000\" -TimeoutSec 5 -UseBasicParsing; Write-Host \"Server is UP - Status: $\\($response.StatusCode\\)\" } catch { Write-Host \"Error: $_\" })",
+      "PowerShell(Start-Sleep -Seconds 2; try { $r = Invoke-WebRequest -Uri \"http://localhost:8000\" -TimeoutSec 8 -UseBasicParsing; \"Status: $\\($r.StatusCode\\) | Length: $\\($r.Content.Length\\)\" } catch { \"FAIL: $_\" | Select-Object -First 3 })",
+      "PowerShell(Get-Process *)",
+      "PowerShell(Start-Sleep -Seconds 4; try { $r = Invoke-WebRequest -Uri \"http://localhost:8000\" -TimeoutSec 8 -UseBasicParsing; \"HTTP $\\($r.StatusCode\\) - Length: $\\($r.Content.Length\\) chars\" } catch { $err = $_ -replace '<[^>]+>','' -replace '\\\\s+',' '; $err.Substring\\(0, [Math]::Min\\(500, $err.Length\\)\\) })",
+      "PowerShell(try { $r = Invoke-WebRequest -Uri \"http://localhost:8000/fellowship/\" -TimeoutSec 8 -UseBasicParsing; $r.Content.Substring\\(0,2000\\) } catch { $err = \"$_\"; $err -replace '<[^>]+>','' -replace '\\\\s+',' ' | Select-String \"Error|Exception|TemplateSyntax\" -SimpleMatch | Select-Object -First 10 })",
+      "PowerShell(python -c \"import allauth.account; import os; p = os.path.dirname\\(allauth.account.__file__\\); print\\(p\\); files = [f for f in os.listdir\\(p\\)]; print\\(files\\)\")",
+      "PowerShell(pip install *)"
+    ]
+  }
+}

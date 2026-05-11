@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load static crispy_forms_tags %}
+
+{% block title %}Apply — Step {{ step }} | {{ site_settings.site_name|default:"Terrabridge" }}{% endblock %}
+
+{% block content %}
+
+<!-- Page Hero -->
+<section class="page-hero">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'website:home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'fellowship:home' %}">Fellowship</a></li>
+                <li class="breadcrumb-item active">Apply</li>
+            </ol>
+        </nav>
+        <div class="section-tag-light mb-3">Fellowship Application</div>
+        <h1 class="page-hero-title mb-2">Apply for Fellowship</h1>
+        <p class="page-hero-subtitle">
+            {% if cohort %}{{ cohort.program.name }} — {{ cohort.name }}{% else %}Step {{ step }} of 4{% endif %}
+        </p>
+    </div>
+</section>
+
+<!-- Application Form -->
+<section class="py-5" style="background: #F8F5F0; min-height: 60vh;">
+    <div class="container">
+        <div class="row justify-content-center g-4">
+
+            <!-- Main Form -->
+            <div class="col-lg-8">
+
+                <!-- Step Progress -->
+                <div class="step-indicator mb-4">
+                    {% for i in "1234" %}
+                    <div class="step-item {% if step == forloop.counter %}active{% elif step > forloop.counter %}completed{% endif %}">
+                        <div>
+                            <div class="step-circle">
+                                {% if step > forloop.counter %}
+                                    <i class="bi bi-check2"></i>
+                                {% else %}
+                                    {{ forloop.counter }}
+                                {% endif %}
+                            </div>
+                            <div class="step-label">
+                                {% if forloop.counter == 1 %}Personal
+                                {% elif forloop.counter == 2 %}Academic
+                                {% elif forloop.counter == 3 %}Statement
+                                {% else %}Documents{% endif %}
+                            </div>
+                        </div>
+                        {% if not forloop.last %}
+                        <div class="step-line {% if step > forloop.counter %}completed{% endif %}"></div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Form Card -->
+                <div class="tb-card p-4 p-lg-5">
+                    <h4 class="fw-bold mb-1">Step {{ step }}: Personal Information</h4>
+                    <p class="text-muted mb-4">Please provide your personal details accurately.</p>
+                    {% crispy form %}
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4 d-none d-lg-block">
+                {% if cohort %}
+                <div class="tb-card p-4 mb-4">
+                    <h6 class="fw-bold mb-3">
+                        <i class="bi bi-calendar-event text-primary me-2"></i>Application Deadline
+                    </h6>
+                    <div class="text-muted small">
+                        <strong class="text-dark d-block mb-1">{{ cohort.application_close|date:"F j, Y" }}</strong>
+                        Applications close at 11:59 PM WAT.
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="tb-card p-4 mb-4">
+                    <h6 class="fw-bold mb-3">
+                        <i class="bi bi-list-check text-success me-2"></i>Application Steps
+                    </h6>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="py-2 border-bottom d-flex gap-3 align-items-center">
+                            <span class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 fw-bold"
+                                  style="width:24px;height:24px;background:{% if step >= 1 %}var(--color-primary){% else %}#E5E7EB{% endif %};color:{% if step >= 1 %}#fff{% else %}#9CA3AF{% endif %};font-size:0.75rem;">1</span>
+                            Personal Information
+                        </li>
+                        <li class="py-2 border-bottom d-flex gap-3 align-items-center">
+                            <span class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 fw-bold"
+                                  style="width:24px;height:24px;background:{% if step >= 2 %}var(--color-primary){% else %}#E5E7EB{% endif %};color:{% if step >= 2 %}#fff{% else %}#9CA3AF{% endif %};font-size:0.75rem;">2</span>
+                            Academic Background
+                        </li>
+                        <li class="py-2 border-bottom d-flex gap-3 align-items-center">
+                            <span class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 fw-bold"
+                                  style="width:24px;height:24px;background:{% if step >= 3 %}var(--color-primary){% else %}#E5E7EB{% endif %};color:{% if step >= 3 %}#fff{% else %}#9CA3AF{% endif %};font-size:0.75rem;">3</span>
+                            Statement & Experience
+                        </li>
+                        <li class="py-2 d-flex gap-3 align-items-center">
+                            <span class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 fw-bold"
+                                  style="width:24px;height:24px;background:{% if step >= 4 %}var(--color-primary){% else %}#E5E7EB{% endif %};color:{% if step >= 4 %}#fff{% else %}#9CA3AF{% endif %};font-size:0.75rem;">4</span>
+                            Documents Upload
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="tb-card p-4">
+                    <h6 class="fw-bold mb-3">
+                        <i class="bi bi-shield-check-fill text-success me-2"></i>Your Data is Safe
+                    </h6>
+                    <p class="text-muted small mb-0">
+                        Your application is encrypted and securely stored. We never share your information with third parties without consent.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% load crispy_forms_tags %}
+{% block dashboard_content %}
+<div class="mb-4">
+    <a href="{% url 'dashboard:applications' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3 mb-3">
+        <i class="bi bi-arrow-left me-1"></i>Back to Applications
+    </a>
+    <h4 class="fw-bold mb-1">Review Application</h4>
+    <p class="text-muted mb-0 small">{{ app.applicant.get_full_name }} — {{ app.cohort.name }}</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="tb-card p-4 mb-4">
+            <h6 class="fw-bold mb-4">Scoring & Decision</h6>
+            {% crispy form %}
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="tb-card p-4 mb-4">
+            <h6 class="fw-bold mb-3">Applicant Summary</h6>
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <img src="{{ app.applicant.get_avatar_url }}" alt="" class="rounded-circle"
+                     width="56" height="56" style="object-fit:cover;border:2px solid #D4A017;">
+                <div>
+                    <div class="fw-bold">{{ app.applicant.get_full_name }}</div>
+                    <div class="text-muted small">{{ app.applicant.email }}</div>
+                    <code class="small">{{ app.tracking_id }}</code>
+                </div>
+            </div>
+            <ul class="list-unstyled small">
+                <li class="py-2 border-bottom d-flex justify-content-between">
+                    <span class="text-muted">Cohort</span>
+                    <span class="fw-semibold">{{ app.cohort.name }}</span>
+                </li>
+                <li class="py-2 border-bottom d-flex justify-content-between">
+                    <span class="text-muted">Nationality</span>
+                    <span class="fw-semibold">{{ app.nationality|default:"N/A" }}</span>
+                </li>
+                <li class="py-2 border-bottom d-flex justify-content-between">
+                    <span class="text-muted">Degree</span>
+                    <span class="fw-semibold">{{ app.highest_degree|default:"N/A" }}</span>
+                </li>
+                <li class="py-2 border-bottom d-flex justify-content-between">
+                    <span class="text-muted">Institution</span>
+                    <span class="fw-semibold">{{ app.institution|default:"N/A" }}</span>
+                </li>
+                <li class="py-2 d-flex justify-content-between">
+                    <span class="text-muted">GPA</span>
+                    <span class="fw-semibold">{{ app.gpa|default:"N/A" }}</span>
+                </li>
+            </ul>
+        </div>
+
+        {% if app.statement_of_purpose %}
+        <div class="tb-card p-4 mb-4">
+            <h6 class="fw-bold mb-3">Statement of Purpose</h6>
+            <p class="text-muted small lh-lg">{{ app.statement_of_purpose|truncatewords:80 }}</p>
+        </div>
+        {% endif %}
+
+        <div class="tb-card p-4">
+            <h6 class="fw-bold mb-3">Documents</h6>
+            <div class="d-flex flex-column gap-2">
+                {% if app.cv %}
+                <a href="{{ app.cv.url }}" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill">
+                    <i class="bi bi-file-earmark-text me-2"></i>View CV
+                </a>
+                {% endif %}
+                {% if app.transcript %}
+                <a href="{{ app.transcript.url }}" target="_blank" class="btn btn-outline-secondary btn-sm rounded-pill">
+                    <i class="bi bi-file-earmark me-2"></i>View Transcript
+                </a>
+                {% endif %}
+                {% if app.portfolio %}
+                <a href="{{ app.portfolio.url }}" target="_blank" class="btn btn-outline-secondary btn-sm rounded-pill">
+                    <i class="bi bi-folder me-2"></i>View Portfolio
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

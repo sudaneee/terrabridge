@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'website:news_list' %}">News</a></li>
+                <li class="breadcrumb-item active">{{ article.title|truncatewords:5 }}</li>
+            </ol>
+        </nav>
+        <span class="badge-info mb-3 d-inline-block">{{ article.get_category_display }}</span>
+        <h1 class="page-hero-title">{{ article.title }}</h1>
+    </div>
+</section>
+<section class="py-6">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-8">
+                {% if article.featured_image %}
+                <img src="{{ article.featured_image.url }}" alt="{{ article.title }}" class="w-100 rounded-4 mb-4 shadow" style="height:400px;object-fit:cover;">
+                {% endif %}
+                <div class="d-flex align-items-center gap-3 mb-4 pb-4 border-bottom">
+                    {% if article.author %}
+                    <img src="{{ article.author.get_avatar_url }}" alt="" class="rounded-circle" width="48" height="48" style="object-fit:cover;border:2px solid var(--color-accent);">
+                    <div>
+                        <div class="fw-semibold">{{ article.author.get_full_name }}</div>
+                        <div class="small text-muted">{{ article.published_at|date:"F j, Y"|default:article.created_at|date:"F j, Y" }}</div>
+                    </div>
+                    {% endif %}
+                    <span class="ms-auto small text-muted"><i class="bi bi-eye me-1"></i>{{ article.views_count }} views</span>
+                </div>
+                <div class="article-content lh-lg" style="font-size:1.05rem;">{{ article.content|safe }}</div>
+                {% if article.get_tags_list %}
+                <div class="mt-4 pt-4 border-top">
+                    <div class="fw-semibold mb-2">Tags</div>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for tag in article.get_tags_list %}<span class="badge-secondary">{{ tag }}</span>{% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            <div class="col-lg-4">
+                {% if related %}
+                <div class="tb-card p-4 sticky-top" style="top:100px;">
+                    <h6 class="fw-bold mb-4">Related Articles</h6>
+                    {% for r in related %}
+                    <div class="mb-3 pb-3 border-bottom">
+                        {% if r.featured_image %}<img src="{{ r.featured_image.url }}" alt="{{ r.title }}" class="w-100 rounded-3 mb-2" style="height:100px;object-fit:cover;">{% endif %}
+                        <a href="{% url 'website:news_detail' r.slug %}" class="fw-semibold small text-dark d-block mb-1">{{ r.title }}</a>
+                        <div class="text-muted" style="font-size:0.75rem;">{{ r.published_at|date:"M j, Y"|default:r.created_at|date:"M j, Y" }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

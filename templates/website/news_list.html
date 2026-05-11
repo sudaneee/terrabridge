@@ -1,0 +1,127 @@
+﻿{% extends 'base.html' %}
+{% load static %}
+{% load tb_tags %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'website:home' %}">Home</a></li>
+                <li class="breadcrumb-item active">News & Articles</li>
+            </ol>
+        </nav>
+        <h1 class="page-hero-title mb-3">News & Articles</h1>
+        <p class="page-hero-subtitle">Stay informed with the latest updates, insights, and stories from Terrabridge.</p>
+    </div>
+</section>
+
+<section class="py-6">
+    <div class="container">
+        <!-- Filter tabs -->
+        <div class="d-flex gap-2 flex-wrap mb-5">
+            <a href="?" class="btn {% if not current_category %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill px-4 btn-sm">All</a>
+            <a href="?category=news" class="btn {% if current_category == 'news' %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill px-4 btn-sm">News</a>
+            <a href="?category=blog" class="btn {% if current_category == 'blog' %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill px-4 btn-sm">Blog</a>
+            <a href="?category=press" class="btn {% if current_category == 'press' %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill px-4 btn-sm">Press Release</a>
+            <a href="?category=announcement" class="btn {% if current_category == 'announcement' %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill px-4 btn-sm">Announcements</a>
+        </div>
+
+        <!-- Featured Article -->
+        {% if featured and not current_category %}
+        <div class="mb-5" data-aos="fade-up">
+            <div class="row g-0 rounded-4 overflow-hidden shadow-lg bg-white border-0">
+                <div class="col-lg-6">
+                    {% if featured.featured_image %}
+                    <img src="{{ featured.featured_image.url }}" alt="{{ featured.title }}" class="w-100 h-100" style="object-fit:cover; min-height:350px;">
+                    {% else %}
+                    <div class="h-100 d-flex align-items-center justify-content-center" style="min-height:350px; background:linear-gradient(135deg,#0B6E4F,#1F2937);">
+                        <i class="bi bi-newspaper text-white" style="font-size:4rem; opacity:0.3;"></i>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-lg-6 p-4 p-lg-5 d-flex flex-column justify-content-center">
+                    <span class="badge-success mb-3 d-inline-block" style="font-size:0.7rem;">Featured</span>
+                    <h2 class="fw-bold mb-3">
+                        <a href="{% url 'website:news_detail' featured.slug %}" class="text-dark">{{ featured.title }}</a>
+                    </h2>
+                    <p class="text-muted mb-4">{{ featured.excerpt|default:featured.content|striptags|truncatewords:40 }}</p>
+                    <div class="d-flex align-items-center gap-3">
+                        {% if featured.author %}
+                        <img src="{{ featured.author.get_avatar_url }}" alt="" class="rounded-circle" width="36" height="36" style="object-fit:cover;">
+                        <span class="small text-muted">{{ featured.author.get_full_name }}</span>
+                        {% endif %}
+                        <span class="small text-muted ms-auto">{{ featured.published_at|date:"M j, Y"|default:featured.created_at|date:"M j, Y" }}</span>
+                    </div>
+                    <div class="mt-4">
+                        <a href="{% url 'website:news_detail' featured.slug %}" class="btn btn-primary rounded-pill px-4">Read Article <i class="bi bi-arrow-right ms-1"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Articles Grid -->
+        <div class="row g-4">
+            {% for article in articles %}
+            <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="100">
+                <article class="news-card h-100">
+                    {% if article.featured_image %}
+                    <div class="news-image">
+                        <a href="{% url 'website:news_detail' article.slug %}">
+                            <img src="{{ article.featured_image.url }}" alt="{{ article.title }}" class="w-100">
+                        </a>
+                        <span class="news-category-badge">{{ article.get_category_display }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="news-body p-4">
+                        <div class="news-meta d-flex align-items-center gap-3 mb-3">
+                            <span class="small text-muted"><i class="bi bi-calendar3 me-1"></i>{{ article.published_at|date:"M j, Y"|default:article.created_at|date:"M j, Y" }}</span>
+                            <span class="small text-muted"><i class="bi bi-eye me-1"></i>{{ article.views_count }}</span>
+                        </div>
+                        <h5 class="news-title fw-bold mb-2">
+                            <a href="{% url 'website:news_detail' article.slug %}">{{ article.title }}</a>
+                        </h5>
+                        <p class="news-excerpt text-muted small mb-3">{{ article.excerpt|default:article.content|striptags|truncatewords:20 }}</p>
+                        <div class="d-flex align-items-center justify-content-between">
+                            {% if article.author %}
+                            <div class="d-flex align-items-center gap-2">
+                                <img src="{{ article.author.get_avatar_url }}" alt="" class="rounded-circle" width="26" height="26" style="object-fit:cover;">
+                                <span class="small text-muted">{{ article.author.get_full_name }}</span>
+                            </div>
+                            {% endif %}
+                            <a href="{% url 'website:news_detail' article.slug %}" class="btn-read-more">Read <i class="bi bi-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="bi bi-newspaper fs-1 text-muted mb-3 d-block"></i>
+                <h5 class="text-muted">No articles found</h5>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if articles.has_other_pages %}
+        <nav class="mt-5 d-flex justify-content-center">
+            <ul class="pagination gap-1">
+                {% if articles.has_previous %}
+                <li class="page-item"><a class="page-link rounded-pill" href="?page={{ articles.previous_page_number }}{% if current_category %}&category={{ current_category }}{% endif %}"><i class="bi bi-chevron-left"></i></a></li>
+                {% endif %}
+                {% for num in articles.paginator.page_range %}
+                <li class="page-item {% if articles.number == num %}active{% endif %}">
+                    <a class="page-link rounded-pill" href="?page={{ num }}{% if current_category %}&category={{ current_category }}{% endif %}">{{ num }}</a>
+                </li>
+                {% endfor %}
+                {% if articles.has_next %}
+                <li class="page-item"><a class="page-link rounded-pill" href="?page={{ articles.next_page_number }}{% if current_category %}&category={{ current_category }}{% endif %}"><i class="bi bi-chevron-right"></i></a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+

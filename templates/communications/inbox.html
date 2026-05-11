@@ -1,0 +1,47 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block dashboard_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Inbox</h4>
+    <a href="{% url 'communications:compose' %}" class="btn btn-primary btn-sm rounded-pill px-3">
+        <i class="bi bi-pencil me-1"></i>Compose
+    </a>
+</div>
+<div class="tb-card">
+    <div class="table-responsive">
+        <table class="tb-table">
+            <thead>
+                <tr><th>From</th><th>Subject</th><th>Date</th></tr>
+            </thead>
+            <tbody>
+                {% for msg in messages_list %}
+                <tr class="{% if not msg.is_read %}fw-semibold{% endif %}">
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="{{ msg.sender.get_avatar_url }}" alt="" class="rounded-circle"
+                                 width="32" height="32" style="object-fit:cover;">
+                            {{ msg.sender.get_full_name }}
+                        </div>
+                    </td>
+                    <td>
+                        <a href="{% url 'communications:message_detail' msg.id %}" class="text-dark">
+                            {{ msg.subject|default:"(No Subject)" }}
+                        </a>
+                        {% if not msg.is_read %}
+                        <span class="badge-success ms-2" style="font-size:0.65rem;">New</span>
+                        {% endif %}
+                    </td>
+                    <td class="small text-muted">{{ msg.created_at|date:"M j, Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="text-center text-muted py-5">
+                        <i class="bi bi-inbox fs-2 mb-2 d-block"></i>
+                        Your inbox is empty
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% load static %}
+<footer class="tb-footer">
+    <!-- Newsletter Section -->
+    <div class="footer-newsletter py-5" style="background: linear-gradient(135deg, #0B6E4F, #064733);">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-4 mb-lg-0">
+                    <h3 class="text-white fw-bold mb-2">Stay Updated</h3>
+                    <p class="text-white-50 mb-0">Subscribe to our newsletter for the latest news, events, and opportunities from Terrabridge.</p>
+                </div>
+                <div class="col-lg-6">
+                    <form method="post" action="{% url 'website:newsletter_subscribe' %}" class="d-flex gap-2">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.path }}">
+                        <input type="email" name="email" placeholder="Enter your email address" class="form-control rounded-pill border-0 py-3 px-4" required>
+                        <button type="submit" class="btn btn-gold rounded-pill px-4 py-3 text-nowrap">
+                            <i class="bi bi-send me-2"></i>Subscribe
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Footer -->
+    <div class="footer-main py-5" style="background: #0a1628;">
+        <div class="container">
+            <div class="row g-4">
+                <!-- Brand -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="footer-brand mb-4">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="footer-logo-icon">
+                                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                                    <rect width="40" height="40" rx="10" fill="#D4A017"/>
+                                    <path d="M10 32V14L20 10L30 14V32" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+                                    <path d="M15 32V23H25V32" stroke="#fff" stroke-width="2.5"/>
+                                    <path d="M10 21H30" stroke="#fff" stroke-width="2"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="text-white fw-bold fs-5 lh-1">Terrabridge</div>
+                                <div class="text-gold small">African Youth Fellowship</div>
+                            </div>
+                        </div>
+                        {% if site_settings.footer_about %}
+                        <p class="text-white-50 small lh-lg">{{ site_settings.footer_about|safe|striptags|truncatewords:30 }}</p>
+                        {% else %}
+                        <p class="text-white-50 small lh-lg">Engineering Africa's future through innovation, sustainability, and world-class youth development — under Tectonics Engineering Group.</p>
+                        {% endif %}
+                    </div>
+                    <!-- Social Links -->
+                    <div class="footer-social d-flex gap-3">
+                        {% for social in social_links %}
+                        <a href="{{ social.url }}" target="_blank" class="social-icon-btn" title="{{ social.platform }}">
+                            {% if social.icon_class %}<i class="{{ social.icon_class }}"></i>{% endif %}
+                        </a>
+                        {% empty %}
+                        <a href="#" class="social-icon-btn"><i class="bi bi-twitter-x"></i></a>
+                        <a href="#" class="social-icon-btn"><i class="bi bi-linkedin"></i></a>
+                        <a href="#" class="social-icon-btn"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="social-icon-btn"><i class="bi bi-youtube"></i></a>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="col-lg-2 col-md-6">
+                    <h6 class="footer-heading text-gold text-uppercase fw-bold mb-4 small ls-2">Quick Links</h6>
+                    <ul class="footer-links list-unstyled">
+                        <li><a href="{% url 'website:about' %}">About Us</a></li>
+                        <li><a href="{% url 'website:vision_mission' %}">Vision & Mission</a></li>
+                        <li><a href="{% url 'website:leadership' %}">Leadership</a></li>
+                        <li><a href="{% url 'website:news_list' %}">News & Articles</a></li>
+                        <li><a href="{% url 'website:events_list' %}">Events</a></li>
+                        <li><a href="{% url 'website:gallery' %}">Gallery</a></li>
+                        <li><a href="{% url 'website:faq' %}">FAQ</a></li>
+                    </ul>
+                </div>
+
+                <!-- Programs -->
+                <div class="col-lg-2 col-md-6">
+                    <h6 class="footer-heading text-gold text-uppercase fw-bold mb-4 small ls-2">Programs</h6>
+                    <ul class="footer-links list-unstyled">
+                        <li><a href="{% url 'website:fellowship_overview' %}">Fellowship Program</a></li>
+                        <li><a href="{% url 'fellowship:apply' %}">Apply Now</a></li>
+                        <li><a href="{% url 'research:home' %}">Research & Innovation</a></li>
+                        <li><a href="{% url 'research:publications' %}">Publications</a></li>
+                        <li><a href="{% url 'learning:home' %}">Learning Hub</a></li>
+                        <li><a href="{% url 'website:laboratories_overview' %}">Laboratories</a></li>
+                        <li><a href="{% url 'website:partners' %}">Partners</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact -->
+                <div class="col-lg-4 col-md-6">
+                    <h6 class="footer-heading text-gold text-uppercase fw-bold mb-4 small ls-2">Contact Us</h6>
+                    <ul class="footer-contact list-unstyled">
+                        {% if site_settings.contact_address %}
+                        <li class="d-flex gap-3 mb-3">
+                            <i class="bi bi-geo-alt-fill text-gold mt-1"></i>
+                            <span class="text-white-50 small">{{ site_settings.contact_address }}, {{ site_settings.contact_city }}, {{ site_settings.contact_country }}</span>
+                        </li>
+                        {% endif %}
+                        {% if site_settings.contact_email %}
+                        <li class="d-flex gap-3 mb-3">
+                            <i class="bi bi-envelope-fill text-gold mt-1"></i>
+                            <a href="mailto:{{ site_settings.contact_email }}" class="text-white-50 small text-decoration-none hover-gold">{{ site_settings.contact_email }}</a>
+                        </li>
+                        {% endif %}
+                        {% if site_settings.contact_phone %}
+                        <li class="d-flex gap-3 mb-3">
+                            <i class="bi bi-telephone-fill text-gold mt-1"></i>
+                            <a href="tel:{{ site_settings.contact_phone }}" class="text-white-50 small text-decoration-none hover-gold">{{ site_settings.contact_phone }}</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                    <div class="footer-badges d-flex gap-2 flex-wrap mt-4">
+                        <span class="badge-footer">🌍 Pan-African</span>
+                        <span class="badge-footer">⚙️ Engineering</span>
+                        <span class="badge-footer">🌱 Sustainability</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Footer -->
+    <div class="footer-bottom py-3" style="background: #060e1c; border-top: 1px solid rgba(255,255,255,0.05);">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6 text-center text-md-start">
+                    <p class="text-white-50 small mb-0">
+                        {{ site_settings.copyright_text|default:"© 2024 Terrabridge African Youth Fellowship. All Rights Reserved." }}
+                    </p>
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <p class="text-white-50 small mb-0">
+                        An initiative of <a href="#" class="text-gold text-decoration-none">Tectonics Engineering Group</a>
+                        &nbsp;·&nbsp;
+                        <a href="{% url 'website:contact' %}" class="text-white-50 text-decoration-none">Privacy Policy</a>
+                        &nbsp;·&nbsp;
+                        <a href="{% url 'website:contact' %}" class="text-white-50 text-decoration-none">Terms</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>

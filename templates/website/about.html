@@ -1,0 +1,123 @@
+﻿{% extends 'base.html' %}
+{% load static %}
+{% load tb_tags %}
+
+{% block content %}
+<!-- Page Hero -->
+<section class="page-hero">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'website:home' %}">Home</a></li>
+                <li class="breadcrumb-item active">About Us</li>
+            </ol>
+        </nav>
+        <div class="section-tag-light mb-3">Our Story</div>
+        <h1 class="page-hero-title mb-3">About Terrabridge</h1>
+        <p class="page-hero-subtitle lead">Building bridges between Africa's brightest minds and the world's greatest opportunities.</p>
+    </div>
+</section>
+
+<!-- About Content -->
+{% if about %}
+<section class="py-6">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6" data-aos="fade-right">
+                {% if about.image %}
+                <img src="{{ about.image.url }}" alt="{{ about.title }}" class="w-100 rounded-4 shadow-lg" style="max-height:500px; object-fit:cover;">
+                {% endif %}
+            </div>
+            <div class="col-lg-6" data-aos="fade-left">
+                <div class="section-tag mb-3">About Us</div>
+                <h2 class="section-title mb-4">{{ about.title }}</h2>
+                <div class="text-muted lh-lg">{{ about.content|safe }}</div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Impact Stats -->
+<section class="py-6" style="background: var(--color-secondary);">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <div class="section-tag-light mb-3">Our Impact</div>
+            <h2 class="section-title text-white">Numbers That Matter</h2>
+        </div>
+        <div class="row g-4">
+            {% for stat in stats %}
+            <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="100">
+                <div class="impact-card text-center py-4 px-3">
+                    <div class="impact-number counter-num" data-target="{{ stat.value }}">{{ stat.value }}</div>
+                    <div class="impact-suffix text-gold">{{ stat.suffix }}</div>
+                    <div class="impact-label text-white-50 mt-1">{{ stat.label }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Core Values -->
+{% if values %}
+<section class="py-6" style="background:#F8F5F0;">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <div class="section-tag mb-3">What We Stand For</div>
+            <h2 class="section-title">Our Core Values</h2>
+        </div>
+        <div class="row g-4">
+            {% for value in values %}
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="p-4 bg-white rounded-4 shadow-sm h-100 hover-lift border-0 border-bottom border-4" style="border-color: var(--color-primary) !important;">
+                    {% if value.icon_svg %}<div class="mb-3">{{ value.icon_svg|safe }}</div>{% endif %}
+                    <h5 class="fw-bold text-dark mb-2">{{ value.title }}</h5>
+                    <p class="text-muted mb-0">{{ value.description }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Leadership Preview -->
+{% if team_leaders %}
+<section class="py-6">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <div class="section-tag mb-3">Our Team</div>
+            <h2 class="section-title">Leadership</h2>
+        </div>
+        <div class="row g-4 justify-content-center">
+            {% for member in team_leaders|slice:":3" %}
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="text-center p-4 bg-white rounded-4 shadow-sm hover-lift">
+                    {% if member.photo %}
+                    <img src="{{ member.photo.url }}" alt="{{ member.name }}" class="rounded-circle mb-3 border border-4" style="width:110px; height:110px; object-fit:cover; border-color:var(--color-accent)!important;">
+                    {% else %}
+                    <div class="rounded-circle mb-3 d-flex align-items-center justify-content-center mx-auto" style="width:110px; height:110px; background:linear-gradient(135deg,#0B6E4F,#1F2937);">
+                        <i class="bi bi-person-fill text-white fs-1"></i>
+                    </div>
+                    {% endif %}
+                    <h6 class="fw-bold mb-1">{{ member.name }}</h6>
+                    <div class="text-gold small fw-semibold mb-2">{{ member.title }}</div>
+                    {% if member.linkedin_url or member.twitter_url %}
+                    <div class="d-flex justify-content-center gap-2">
+                        {% if member.linkedin_url %}<a href="{{ member.linkedin_url }}" class="text-muted" target="_blank"><i class="bi bi-linkedin"></i></a>{% endif %}
+                        {% if member.twitter_url %}<a href="{{ member.twitter_url }}" class="text-muted" target="_blank"><i class="bi bi-twitter-x"></i></a>{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4">
+            <a href="{% url 'website:leadership' %}" class="btn btn-outline-primary rounded-pill px-5">Meet Full Team <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+

@@ -1,0 +1,8 @@
+﻿{% extends 'base.html' %}
+{% block content %}
+<section class="page-hero"><div class="container"><h1 class="page-hero-title">{{ course.title }}</h1></div></section>
+<section class="py-6"><div class="container"><div class="row g-5">
+<div class="col-lg-8"><div class="lh-lg text-muted mb-5">{{ course.description|safe }}</div></div>
+<div class="col-lg-4"><div class="tb-card p-4 sticky-top" style="top:100px;"><div class="text-center mb-4">{% if course.is_free %}<div class="h3 fw-bold text-success">Free</div>{% else %}<div class="h3 fw-bold">{{ course.price }} USD</div>{% endif %}</div>{% if is_enrolled %}<div class="alert alert-success rounded-3 border-0">You are enrolled in this course.</div>{% else %}<a href="{% url 'learning:enroll' course.slug %}" class="btn btn-primary rounded-pill w-100">Enroll Now</a>{% endif %}</div></div>
+</div></div></section>
+{% endblock %}

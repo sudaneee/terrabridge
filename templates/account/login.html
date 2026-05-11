@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sign In | {{ site_settings.site_name|default:"Terrabridge" }}{% endblock %}
+
+{% block body_class %}auth-page{% endblock %}
+
+{% block extra_head %}
+<style>
+body.auth-page { background: #0a1628; }
+body.auth-page .tb-navbar { position: relative; background: rgba(10,22,40,0.98) !important; }
+.auth-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6rem 1rem 3rem;
+    background: linear-gradient(135deg, #0a1628 0%, #0B6E4F 100%);
+    position: relative;
+    overflow: hidden;
+}
+.auth-wrapper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+}
+.auth-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 2.5rem;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+    width: 100%;
+    max-width: 440px;
+    position: relative;
+    z-index: 1;
+}
+.auth-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 2rem;
+    text-decoration: none;
+}
+.auth-logo-text { line-height: 1.1; }
+.auth-logo-main { display: block; font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.2rem; color: var(--color-secondary); }
+.auth-logo-sub { display: block; font-size: 0.65rem; color: var(--color-primary); text-transform: uppercase; letter-spacing: 1.5px; }
+.auth-divider { display: flex; align-items: center; gap: 1rem; margin: 1.5rem 0; }
+.auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: #E5E7EB; }
+.auth-divider span { font-size: 0.8rem; color: #9CA3AF; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <a href="{% url 'website:home' %}" class="auth-logo">
+            <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                <rect width="36" height="36" rx="9" fill="#D4A017"/>
+                <path d="M8 28V13L18 9L28 13V28" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M13 28V21H23V28" stroke="#fff" stroke-width="2.5"/>
+            </svg>
+            <div class="auth-logo-text">
+                <span class="auth-logo-main">Terrabridge</span>
+                <span class="auth-logo-sub">African Youth Fellowship</span>
+            </div>
+        </a>
+
+        <div class="text-center mb-4">
+            <h4 class="fw-bold mb-1" style="font-family:'Playfair Display',serif;">Welcome Back</h4>
+            <p class="text-muted small mb-0">Sign in to your Terrabridge account</p>
+        </div>
+
+        <form method="post" action="{% url 'account_login' %}">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger rounded-3 border-0 small mb-3">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold small">Email Address</label>
+                <input type="email" name="login" value="{{ form.login.value|default:'' }}"
+                       class="form-control form-control-lg {% if form.login.errors %}is-invalid{% endif %}"
+                       placeholder="your@email.com" required autofocus>
+                {% if form.login.errors %}
+                <div class="invalid-feedback">{{ form.login.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="form-label fw-semibold small mb-0">Password</label>
+                    <a href="{% url 'account_reset_password' %}" class="small text-primary">Forgot password?</a>
+                </div>
+                <input type="password" name="password"
+                       class="form-control form-control-lg {% if form.password.errors %}is-invalid{% endif %}"
+                       placeholder="Enter your password" required>
+                {% if form.password.errors %}
+                <div class="invalid-feedback">{{ form.password.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-check mb-4">
+                <input class="form-check-input" type="checkbox" name="remember" id="remember">
+                <label class="form-check-label small text-muted" for="remember">Remember me</label>
+            </div>
+
+            {% if redirect_field_value %}
+            <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
+            {% endif %}
+
+            <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill fw-semibold">
+                Sign In <i class="bi bi-arrow-right ms-2"></i>
+            </button>
+        </form>
+
+        <div class="auth-divider"><span>or</span></div>
+
+        <div class="text-center">
+            <p class="text-muted small mb-0">
+                Don't have an account?
+                <a href="{% url 'account_signup' %}" class="text-primary fw-semibold ms-1">Create Account</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

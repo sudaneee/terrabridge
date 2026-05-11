@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<section class="page-hero"><div class="container"><h1 class="page-hero-title">Research & Innovation</h1><p class="page-hero-subtitle">Advancing engineering knowledge and sustainable solutions for Africa.</p></div></section>
+<section class="py-6"><div class="container">
+<div class="row g-5 mb-6">
+    <div class="col-12"><div class="d-flex justify-content-between align-items-center mb-4"><div><div class="section-tag mb-2">Featured Research</div><h2 class="section-title">Latest Publications</h2></div><a href="{% url 'research:publications' %}" class="btn btn-outline-primary rounded-pill px-4">All Publications</a></div>
+    <div class="row g-4">{% for pub in featured_pubs %}<div class="col-md-4"><div class="tb-card h-100 p-4 hover-lift">{% if pub.featured_image %}<img src="{{ pub.featured_image.url }}" alt="{{ pub.title }}" class="w-100 rounded-3 mb-3" style="height:180px;object-fit:cover;">{% endif %}<span class="badge-info mb-2 d-inline-block">{{ pub.get_type_display }}</span><h6 class="fw-bold mb-2"><a href="{% url 'research:publication_detail' pub.slug %}">{{ pub.title }}</a></h6><p class="text-muted small">{{ pub.abstract|truncatewords:20 }}</p>{% if pub.published_date %}<div class="small text-muted"><i class="bi bi-calendar3 me-1"></i>{{ pub.published_date|date:"M Y" }}</div>{% endif %}</div></div>{% endfor %}</div>
+    </div>
+</div>
+<div class="row g-5">
+    <div class="col-12"><div class="d-flex justify-content-between align-items-center mb-4"><div><div class="section-tag mb-2">Projects</div><h2 class="section-title">Engineering Projects</h2></div><a href="{% url 'research:projects' %}" class="btn btn-outline-primary rounded-pill px-4">All Projects</a></div>
+    <div class="row g-4">{% for project in featured_projects %}<div class="col-md-4"><div class="project-card h-100">{% if project.featured_image %}<div class="project-image"><img src="{{ project.featured_image.url }}" alt="{{ project.title }}" class="w-100"><div class="project-image-overlay"><a href="{% url 'research:project_detail' project.slug %}" class="btn btn-gold btn-sm rounded-pill px-3">View</a></div></div>{% endif %}<div class="project-card-body p-4"><span class="badge-status status-{{ project.status }}">{{ project.get_status_display }}</span><h5 class="fw-bold mt-2 mb-2"><a href="{% url 'research:project_detail' project.slug %}">{{ project.title }}</a></h5><p class="text-muted small">{{ project.short_description|truncatewords:15 }}</p></div></div></div>{% endfor %}</div>
+    </div>
+</div>
+</div></section>
+{% endblock %}

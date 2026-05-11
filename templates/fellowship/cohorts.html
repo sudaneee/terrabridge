@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <h1 class="page-hero-title">Fellowship Cohorts</h1>
+        <p class="page-hero-subtitle">Explore past and current fellowship cohorts.</p>
+    </div>
+</section>
+<section class="py-6">
+    <div class="container">
+        <div class="row g-4">
+            {% for cohort in cohorts %}
+            <div class="col-md-4">
+                <div class="tb-card p-4 hover-lift h-100">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <div class="fw-bold fs-5">{{ cohort.name }}</div>
+                            <div class="text-muted small">{{ cohort.program.name }}</div>
+                        </div>
+                        <span class="{% if cohort.status == 'accepting' %}badge-success
+                                     {% elif cohort.status == 'completed' %}badge-secondary
+                                     {% elif cohort.status == 'active' %}badge-info
+                                     {% else %}badge-secondary{% endif %}">
+                            {{ cohort.get_status_display }}
+                        </span>
+                    </div>
+                    <div class="small text-muted mb-3">
+                        <i class="bi bi-calendar3 me-1"></i>{{ cohort.year }}
+                    </div>
+                    {% if cohort.description %}
+                    <p class="text-muted small mb-3">{{ cohort.description|safe|striptags|truncatewords:20 }}</p>
+                    {% endif %}
+                    {% if cohort.is_open %}
+                    <a href="{% url 'fellowship:apply' %}" class="btn btn-primary btn-sm rounded-pill px-4 mt-2">
+                        Apply Now <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="bi bi-collection fs-1 text-muted mb-3 d-block"></i>
+                <h5 class="text-muted">No cohorts available yet</h5>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

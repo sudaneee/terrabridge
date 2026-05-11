@@ -1,0 +1,69 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block dashboard_content %}
+<div class="mb-4">
+    <h4 class="fw-bold mb-1">Analytics</h4>
+    <p class="text-muted mb-0 small">Platform performance and usage statistics.</p>
+</div>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="tb-card p-4">
+            <h6 class="fw-bold mb-4">Applications by Status</h6>
+            <canvas id="applicationStatusChart" height="280"
+                    data-stats="{{ app_stats|default:'[]' }}"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="tb-card p-4">
+            <h6 class="fw-bold mb-4">Users by Role</h6>
+            <canvas id="userRolesChart" height="280"
+                    data-stats="{{ user_stats|default:'[]' }}"></canvas>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const appData = {{ app_stats|default:"[]" }};
+    const userData = {{ user_stats|default:"[]" }};
+
+    const ae = document.getElementById('applicationStatusChart');
+    if (ae && appData.length && typeof Chart !== 'undefined') {
+        new Chart(ae, {
+            type: 'doughnut',
+            data: {
+                labels: appData.map(d => d.status),
+                datasets: [{
+                    data: appData.map(d => d.count),
+                    backgroundColor: ['#0B6E4F','#D4A017','#1F2937','#3b82f6','#ef4444','#8b5cf6'],
+                    borderWidth: 0
+                }]
+            },
+            options: { responsive: true, cutout: '65%', plugins: { legend: { position: 'bottom' } } }
+        });
+    }
+
+    const ue = document.getElementById('userRolesChart');
+    if (ue && userData.length && typeof Chart !== 'undefined') {
+        new Chart(ue, {
+            type: 'bar',
+            data: {
+                labels: userData.map(d => d.role),
+                datasets: [{
+                    label: 'Users',
+                    data: userData.map(d => d.count),
+                    backgroundColor: 'rgba(11,110,79,0.8)',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true }, x: { grid: { display: false } } }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

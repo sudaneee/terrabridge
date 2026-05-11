@@ -1,0 +1,12 @@
+﻿{% extends 'base.html' %}
+{% load static %}
+{% load tb_tags %}
+{% block content %}
+<section class="page-hero"><div class="container"><h1 class="page-hero-title">Learning Hub</h1><p class="page-hero-subtitle">World-class courses designed for Africa's future engineers and innovators.</p></div></section>
+<section class="py-6"><div class="container">
+<div class="text-center mb-5" data-aos="fade-up"><div class="section-tag mb-3">Featured</div><h2 class="section-title">Featured Courses</h2></div>
+<div class="row g-4 mb-5">{% for course in featured %}<div class="col-md-4" data-aos="fade-up" data-aos-delay="100"><div class="tb-card h-100 hover-lift overflow-hidden">{% if course.thumbnail %}<img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="w-100" style="height:200px;object-fit:cover;">{% else %}<div class="d-flex align-items-center justify-content-center" style="height:200px;background:linear-gradient(135deg,#0B6E4F,#1F2937);"><i class="bi bi-book-fill text-white" style="font-size:3rem;opacity:0.3;"></i></div>{% endif %}<div class="p-4"><div class="d-flex gap-2 mb-3"><span class="badge-info">{{ course.get_level_display }}</span>{% if course.is_free %}<span class="badge-success">Free</span>{% endif %}</div><h5 class="fw-bold mb-2"><a href="{% url 'learning:course_detail' course.slug %}">{{ course.title }}</a></h5><p class="text-muted small mb-3">{{ course.short_description|truncatewords:20 }}</p><div class="d-flex align-items-center justify-content-between"><div class="small text-muted"><i class="bi bi-clock me-1"></i>{{ course.duration_hours }}h</div><a href="{% url 'learning:course_detail' course.slug %}" class="btn btn-primary btn-sm rounded-pill px-3">Enroll</a></div></div></div></div>{% endfor %}</div>
+<div class="text-center"><a href="{% url 'learning:courses' %}" class="btn btn-outline-primary rounded-pill px-5">Browse All Courses <i class="bi bi-arrow-right ms-1"></i></a></div>
+</div></section>
+{% endblock %}
+

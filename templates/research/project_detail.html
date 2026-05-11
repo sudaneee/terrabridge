@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'research:projects' %}">Projects</a></li>
+                <li class="breadcrumb-item active">{{ project.title|truncatewords:5 }}</li>
+            </ol>
+        </nav>
+        <div class="d-flex gap-2 mb-3">
+            <span class="badge-status status-{{ project.status }}">{{ project.get_status_display }}</span>
+            <span class="badge-status status-stage">{{ project.get_stage_display }}</span>
+        </div>
+        <h1 class="page-hero-title">{{ project.title }}</h1>
+    </div>
+</section>
+<section class="py-6">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-8">
+                {% if project.featured_image %}
+                <img src="{{ project.featured_image.url }}" alt="{{ project.title }}"
+                     class="w-100 rounded-4 mb-4 shadow" style="height:400px;object-fit:cover;">
+                {% endif %}
+                <div class="lh-lg text-muted">{{ project.description|safe }}</div>
+                {% if project.impact_statement %}
+                <div class="mt-5 p-4 rounded-4" style="background:rgba(11,110,79,0.06); border-left:4px solid var(--color-primary);">
+                    <h6 class="fw-bold text-emerald mb-2">Impact Statement</h6>
+                    <p class="text-muted mb-0">{{ project.impact_statement }}</p>
+                </div>
+                {% endif %}
+            </div>
+            <div class="col-lg-4">
+                <div class="tb-card p-4 sticky-top" style="top:100px;">
+                    <h6 class="fw-bold mb-4">Project Details</h6>
+                    <ul class="list-unstyled small">
+                        <li class="py-2 border-bottom d-flex justify-content-between">
+                            <span class="text-muted">Status</span>
+                            <span class="badge-status status-{{ project.status }}">{{ project.get_status_display }}</span>
+                        </li>
+                        <li class="py-2 border-bottom d-flex justify-content-between">
+                            <span class="text-muted">Stage</span>
+                            <span class="fw-semibold">{{ project.get_stage_display }}</span>
+                        </li>
+                        {% if project.start_date %}
+                        <li class="py-2 border-bottom d-flex justify-content-between">
+                            <span class="text-muted">Started</span>
+                            <span class="fw-semibold">{{ project.start_date|date:"M Y" }}</span>
+                        </li>
+                        {% endif %}
+                        {% if project.location %}
+                        <li class="py-2 border-bottom d-flex justify-content-between">
+                            <span class="text-muted">Location</span>
+                            <span class="fw-semibold">{{ project.location }}</span>
+                        </li>
+                        {% endif %}
+                        {% if project.is_open_source %}
+                        <li class="py-2 d-flex justify-content-between">
+                            <span class="text-muted">License</span>
+                            <span class="badge-success">Open Source</span>
+                        </li>
+                        {% endif %}
+                    </ul>
+                    <div class="d-flex flex-column gap-2 mt-3">
+                        {% if project.github_url %}
+                        <a href="{{ project.github_url }}" target="_blank" class="btn btn-outline-secondary rounded-pill">
+                            <i class="bi bi-github me-2"></i>View on GitHub
+                        </a>
+                        {% endif %}
+                        {% if project.demo_url %}
+                        <a href="{{ project.demo_url }}" target="_blank" class="btn btn-primary rounded-pill">
+                            <i class="bi bi-eye me-2"></i>Live Demo
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if related %}
+        <div class="mt-6">
+            <h4 class="fw-bold mb-4">Related Projects</h4>
+            <div class="row g-4">
+                {% for p in related %}
+                <div class="col-md-4">
+                    <div class="project-card">
+                        {% if p.featured_image %}
+                        <div class="project-image">
+                            <img src="{{ p.featured_image.url }}" alt="{{ p.title }}">
+                        </div>
+                        {% endif %}
+                        <div class="p-3">
+                            <h6 class="fw-bold">
+                                <a href="{% url 'research:project_detail' p.slug %}">{{ p.title }}</a>
+                            </h6>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

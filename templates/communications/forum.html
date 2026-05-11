@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <h1 class="page-hero-title">Community Forum</h1>
+        <p class="page-hero-subtitle">Connect, collaborate, and share knowledge with the Terrabridge community.</p>
+    </div>
+</section>
+<section class="py-6">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="?" class="btn {% if not current_category %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill btn-sm px-3">All</a>
+                {% for val, lbl in categories %}
+                <a href="?category={{ val }}"
+                   class="btn {% if current_category == val %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill btn-sm px-3">
+                    {{ lbl }}
+                </a>
+                {% endfor %}
+            </div>
+            {% if user.is_authenticated %}
+            <a href="{% url 'communications:new_thread' %}" class="btn btn-primary rounded-pill px-4 btn-sm">
+                <i class="bi bi-plus-lg me-1"></i>New Thread
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="tb-card">
+            <div class="table-responsive">
+                <table class="tb-table">
+                    <thead>
+                        <tr>
+                            <th>Thread</th>
+                            <th>Author</th>
+                            <th>Replies</th>
+                            <th>Views</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in threads %}
+                        <tr>
+                            <td>
+                                {% if t.is_pinned %}
+                                <i class="bi bi-pin-fill text-gold me-2"></i>
+                                {% endif %}
+                                <a href="{% url 'communications:thread_detail' t.id %}"
+                                   class="fw-semibold text-dark">{{ t.title }}</a>
+                                <div class="mt-1">
+                                    <span class="badge-secondary" style="font-size:0.7rem;">
+                                        {{ t.get_category_display }}
+                                    </span>
+                                    {% if t.is_locked %}
+                                    <span class="badge-secondary ms-1" style="font-size:0.7rem;">
+                                        <i class="bi bi-lock-fill"></i> Locked
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <img src="{{ t.author.get_avatar_url }}" alt="" class="rounded-circle"
+                                         width="28" height="28" style="object-fit:cover;">
+                                    <span class="small">{{ t.author.get_full_name }}</span>
+                                </div>
+                            </td>
+                            <td class="small text-muted">{{ t.replies.count }}</td>
+                            <td class="small text-muted">{{ t.views_count }}</td>
+                            <td class="small text-muted">{{ t.created_at|date:"M j, Y" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-5">
+                                <i class="bi bi-chat-dots fs-1 mb-3 d-block"></i>
+                                No threads yet. Be the first to start a conversation!
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

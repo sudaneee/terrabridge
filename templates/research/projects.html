@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <h1 class="page-hero-title">Engineering Projects</h1>
+        <p class="page-hero-subtitle">Innovative solutions to Africa's most pressing engineering and sustainability challenges.</p>
+    </div>
+</section>
+<section class="py-6">
+    <div class="container">
+        <div class="d-flex gap-2 flex-wrap mb-5">
+            <a href="?" class="btn {% if not current_status %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill btn-sm px-4">All</a>
+            <a href="?status=active" class="btn {% if current_status == 'active' %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill btn-sm px-4">Active</a>
+            <a href="?status=completed" class="btn {% if current_status == 'completed' %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill btn-sm px-4">Completed</a>
+            <a href="?status=concept" class="btn {% if current_status == 'concept' %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill btn-sm px-4">Concept</a>
+        </div>
+
+        <div class="row g-4">
+            {% for project in projects %}
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|divisibleby:3|yesno:'0,100,200' }}">
+                <div class="project-card h-100">
+                    {% if project.featured_image %}
+                    <div class="project-image">
+                        <img src="{{ project.featured_image.url }}" alt="{{ project.title }}">
+                        <div class="project-image-overlay">
+                            <a href="{% url 'research:project_detail' project.slug %}" class="btn btn-gold btn-sm rounded-pill px-3">
+                                View Project
+                            </a>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="project-image-placeholder">
+                        <i class="bi bi-gear-fill"></i>
+                    </div>
+                    {% endif %}
+                    <div class="p-4">
+                        <div class="d-flex gap-2 mb-2">
+                            <span class="badge-status status-{{ project.status }}">{{ project.get_status_display }}</span>
+                            <span class="badge-status status-stage">{{ project.get_stage_display }}</span>
+                        </div>
+                        <h5 class="fw-bold mb-2">
+                            <a href="{% url 'research:project_detail' project.slug %}">{{ project.title }}</a>
+                        </h5>
+                        <p class="text-muted small mb-3">{{ project.short_description|truncatewords:18 }}</p>
+                        {% if project.team_lead %}
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="{{ project.team_lead.get_avatar_url }}" alt="" class="rounded-circle"
+                                 width="26" height="26" style="object-fit:cover;">
+                            <span class="small text-muted">{{ project.team_lead.get_full_name }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="bi bi-gear fs-1 text-muted mb-3 d-block"></i>
+                <h5 class="text-muted">No projects available yet</h5>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

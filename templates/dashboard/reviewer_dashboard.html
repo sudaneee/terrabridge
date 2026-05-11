@@ -1,0 +1,46 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block dashboard_content %}
+<div class="mb-4">
+    <h4 class="fw-bold mb-1">Reviewer Dashboard</h4>
+    <p class="text-muted mb-0 small">Applications assigned to you for review.</p>
+</div>
+<div class="tb-card">
+    <div class="tb-card-header">
+        <h6 class="fw-bold mb-0">Pending Applications</h6>
+        <a href="{% url 'dashboard:applications' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">View All</a>
+    </div>
+    <div class="table-responsive">
+        <table class="tb-table">
+            <thead>
+                <tr><th>Applicant</th><th>Cohort</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+                {% for app in assigned_apps %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="{{ app.applicant.get_avatar_url }}" alt="" class="rounded-circle"
+                                 width="32" height="32" style="object-fit:cover;">
+                            <div>
+                                <div class="fw-semibold small">{{ app.applicant.get_full_name }}</div>
+                                <div style="font-size:0.7rem;" class="text-muted">{{ app.tracking_id }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="small text-muted">{{ app.cohort.name }}</td>
+                    <td><span class="badge-warning">{{ app.get_status_display }}</span></td>
+                    <td>
+                        <a href="{% url 'dashboard:review_application' app.pk %}"
+                           class="btn btn-sm btn-primary rounded-pill px-3">Review</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted py-4">No applications to review</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

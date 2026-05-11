@@ -1,0 +1,215 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% load humanize %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-item active">Overview</li>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h4 class="fw-bold mb-1">Welcome back, {{ user.first_name }}! 👋</h4>
+        <p class="text-muted mb-0 small">Here's what's happening with Terrabridge today.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'dashboard:applications' %}" class="btn btn-primary btn-sm rounded-pill px-3">
+            <i class="bi bi-file-earmark-text me-1"></i>Review Applications
+        </a>
+        <a href="/admin/" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+            <i class="bi bi-shield-lock me-1"></i>Admin Panel
+        </a>
+    </div>
+</div>
+
+<!-- Stats Grid -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-card-icon" style="background:rgba(11,110,79,0.1);">
+                <i class="bi bi-people-fill" style="color:#0B6E4F;"></i>
+            </div>
+            <div class="stat-card-value">{{ total_users|default:0|intcomma }}</div>
+            <div class="stat-card-label">Total Users</div>
+            <div class="stat-card-change positive mt-2"><i class="bi bi-arrow-up-right"></i> Platform Users</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-card-icon" style="background:rgba(212,160,23,0.1);">
+                <i class="bi bi-file-earmark-text-fill" style="color:#D4A017;"></i>
+            </div>
+            <div class="stat-card-value">{{ total_applications|default:0|intcomma }}</div>
+            <div class="stat-card-label">Total Applications</div>
+            <div class="stat-card-change positive mt-2"><i class="bi bi-envelope-open"></i> {{ submitted_applications|default:0 }} Pending Review</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-card-icon" style="background:rgba(59,130,246,0.1);">
+                <i class="bi bi-award-fill" style="color:#3b82f6;"></i>
+            </div>
+            <div class="stat-card-value">{{ total_fellows|default:0|intcomma }}</div>
+            <div class="stat-card-label">Active Fellows</div>
+            <div class="stat-card-change positive mt-2"><i class="bi bi-mortarboard"></i> Enrolled Members</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-card-icon" style="background:rgba(139,92,246,0.1);">
+                <i class="bi bi-book-fill" style="color:#8b5cf6;"></i>
+            </div>
+            <div class="stat-card-value">{{ total_courses|default:0|intcomma }}</div>
+            <div class="stat-card-label">Active Courses</div>
+            <div class="stat-card-change positive mt-2"><i class="bi bi-people"></i> {{ total_enrollments|default:0 }} Enrollments</div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts & Tables Row -->
+<div class="row g-4 mb-4">
+    <!-- Application Status Chart -->
+    <div class="col-lg-5">
+        <div class="tb-card h-100">
+            <div class="tb-card-header">
+                <h6 class="fw-bold mb-0">Applications by Status</h6>
+                <a href="{% url 'dashboard:applications' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">View All</a>
+            </div>
+            <div class="tb-card-body d-flex align-items-center justify-content-center" style="min-height:260px;">
+                <canvas id="applicationStatusChart" data-stats='{{ app_by_status|default:"[]" }}'></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Applications -->
+    <div class="col-lg-7">
+        <div class="tb-card h-100">
+            <div class="tb-card-header">
+                <h6 class="fw-bold mb-0">Recent Applications</h6>
+                <a href="{% url 'dashboard:applications' %}?status=submitted" class="btn btn-sm btn-outline-warning rounded-pill px-3">Pending Review</a>
+            </div>
+            <div class="tb-card-body p-0">
+                <div class="table-responsive">
+                    <table class="tb-table">
+                        <thead>
+                            <tr>
+                                <th>Applicant</th>
+                                <th>Cohort</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in recent_applications %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <img src="{{ app.applicant.get_avatar_url }}" alt="" class="rounded-circle" width="32" height="32" style="object-fit:cover;">
+                                        <div>
+                                            <div class="fw-semibold small">{{ app.applicant.get_full_name }}</div>
+                                            <div class="text-muted" style="font-size:0.75rem;">{{ app.tracking_id }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="small text-muted">{{ app.cohort.name|truncatewords:3 }}</td>
+                                <td>
+                                    <span class="badge-{{ app.status|lower|cut:'_' }}
+                                        {% if app.status == 'submitted' %}badge-warning
+                                        {% elif app.status == 'accepted' %}badge-success
+                                        {% elif app.status == 'rejected' %}badge-danger
+                                        {% else %}badge-secondary{% endif %}">
+                                        {{ app.get_status_display }}
+                                    </span>
+                                </td>
+                                <td class="small text-muted">{{ app.submitted_at|date:"M j"|default:app.created_at|date:"M j" }}</td>
+                                <td>
+                                    <a href="{% url 'dashboard:review_application' app.pk %}" class="btn btn-xs btn-outline-primary" style="font-size:0.75rem; padding:2px 8px;">Review</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center text-muted py-4">No applications yet</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-3">
+    <div class="col-12">
+        <div class="tb-card">
+            <div class="tb-card-header">
+                <h6 class="fw-bold mb-0">Quick Actions</h6>
+            </div>
+            <div class="tb-card-body">
+                <div class="row g-3">
+                    {% for action in quick_actions|default:"" %}{% endfor %}
+                    <div class="col-md-3">
+                        <a href="{% url 'dashboard:applications' %}?status=submitted" class="d-block p-3 text-center rounded-3 text-decoration-none" style="background:rgba(212,160,23,0.08); border:1px solid rgba(212,160,23,0.2);">
+                            <i class="bi bi-clock-history text-warning fs-3 mb-2 d-block"></i>
+                            <div class="fw-semibold small">Pending Reviews</div>
+                            <div class="text-muted" style="font-size:0.75rem;">{{ submitted_applications|default:0 }} waiting</div>
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'dashboard:users' %}" class="d-block p-3 text-center rounded-3 text-decoration-none" style="background:rgba(11,110,79,0.08); border:1px solid rgba(11,110,79,0.2);">
+                            <i class="bi bi-person-plus-fill text-success fs-3 mb-2 d-block"></i>
+                            <div class="fw-semibold small">Manage Users</div>
+                            <div class="text-muted" style="font-size:0.75rem;">{{ total_users|default:0 }} total users</div>
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="/admin/website/newsarticle/add/" class="d-block p-3 text-center rounded-3 text-decoration-none" style="background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.2);">
+                            <i class="bi bi-pencil-square text-primary fs-3 mb-2 d-block"></i>
+                            <div class="fw-semibold small">Write Article</div>
+                            <div class="text-muted" style="font-size:0.75rem;">Publish news</div>
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'dashboard:analytics' %}" class="d-block p-3 text-center rounded-3 text-decoration-none" style="background:rgba(139,92,246,0.08); border:1px solid rgba(139,92,246,0.2);">
+                            <i class="bi bi-graph-up-arrow text-purple fs-3 mb-2 d-block" style="color:#8b5cf6!important;"></i>
+                            <div class="fw-semibold small">View Analytics</div>
+                            <div class="text-muted" style="font-size:0.75rem;">Platform insights</div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// App stats for chart
+const appStats = {{ app_by_status|default:"[]" }};
+document.addEventListener('DOMContentLoaded', function() {
+    const el = document.getElementById('applicationStatusChart');
+    if (el && appStats.length && typeof Chart !== 'undefined') {
+        const statusLabels = {
+            'draft': 'Draft', 'submitted': 'Submitted', 'under_review': 'Under Review',
+            'shortlisted': 'Shortlisted', 'accepted': 'Accepted', 'rejected': 'Rejected',
+            'interview_scheduled': 'Interview', 'withdrawn': 'Withdrawn'
+        };
+        new Chart(el, {
+            type: 'doughnut',
+            data: {
+                labels: appStats.map(d => statusLabels[d.status] || d.status),
+                datasets: [{
+                    data: appStats.map(d => d.count),
+                    backgroundColor: ['#6b7280','#D4A017','#3b82f6','#8b5cf6','#0B6E4F','#ef4444','#06b6d4','#f59e0b'],
+                    borderWidth: 3, borderColor: '#fff',
+                }]
+            },
+            options: {
+                responsive: true, cutout: '70%',
+                plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 12 } } }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

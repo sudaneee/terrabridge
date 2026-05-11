@@ -1,0 +1,4 @@
+﻿{% extends 'base.html' %}
+{% block content %}
+<div style="margin-top:80px;" class="py-4"><div class="container"><h3 class="fw-bold mb-4">{{ lesson.title }}</h3>{% if lesson.video_url %}<div class="ratio ratio-16x9 mb-4 rounded-4 overflow-hidden"><iframe src="{{ lesson.video_url }}" allowfullscreen></iframe></div>{% endif %}<div class="lh-lg text-muted">{{ lesson.content|safe }}</div>{% if not progress.is_completed %}<form method="post" class="mt-4">{% csrf_token %}<button class="btn btn-success rounded-pill px-5">Mark Complete</button></form>{% else %}<div class="alert alert-success rounded-3 border-0 mt-4"><i class="bi bi-check-circle-fill me-2"></i>Completed!</div>{% endif %}</div></div>
+{% endblock %}

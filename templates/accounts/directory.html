@@ -1,0 +1,5 @@
+﻿{% extends 'base.html' %}
+{% block content %}
+<section class="page-hero"><div class="container"><h1 class="page-hero-title">Fellow Directory</h1></div></section>
+<section class="py-6"><div class="container"><div class="row g-4">{% for fellow in fellows %}<div class="col-md-3"><div class="text-center p-4 bg-white rounded-4 shadow-sm hover-lift h-100"><img src="{{ fellow.user.get_avatar_url }}" class="rounded-circle mb-3" style="width:80px;height:80px;object-fit:cover;border:2px solid #D4A017;"><h6 class="fw-bold mb-1">{{ fellow.user.get_full_name }}</h6>{% if fellow.cohort %}<div class="text-gold small">{{ fellow.cohort.name }}</div>{% endif %}{% if fellow.user.country %}<div class="small text-muted mt-1"><i class="bi bi-geo-alt me-1"></i>{{ fellow.user.country }}</div>{% endif %}</div></div>{% empty %}<div class="col-12 text-center py-5"><i class="bi bi-people fs-1 text-muted mb-3 d-block"></i><h5 class="text-muted">No fellows in the directory yet</h5></div>{% endfor %}</div></div></section>
+{% endblock %}

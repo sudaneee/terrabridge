@@ -1,0 +1,550 @@
+﻿{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+{% load tb_tags %}
+
+{% block title %}{{ site_settings.site_name|default:"Terrabridge African Youth Fellowship" }} | Engineering Africa's Future{% endblock %}
+
+{% block content %}
+
+<!-- ===== HERO SECTION ===== -->
+<section class="hero-section position-relative overflow-hidden" style="min-height:100vh;">
+    <div class="hero-bg" {% if hero.background_image %}style="background-image:url('{{ hero.background_image.url }}'); background-size:cover; background-position:center;"{% endif %}>
+        <div class="hero-overlay" style="background: linear-gradient(135deg, rgba(11,110,79,0.92) 0%, rgba(31,41,55,0.95) 50%, rgba(6,6,20,0.98) 100%);"></div>
+    </div>
+
+    <!-- Animated Background Elements -->
+    <div class="hero-particles">
+        <div class="particle particle-1"></div>
+        <div class="particle particle-2"></div>
+        <div class="particle particle-3"></div>
+        <div class="particle particle-4"></div>
+        <div class="particle particle-5"></div>
+    </div>
+
+    <!-- African Pattern Overlay -->
+    <div class="hero-pattern-overlay"></div>
+
+    <div class="container position-relative" style="padding-top:100px; z-index:5;">
+        <div class="row min-vh-100 align-items-center">
+            <div class="col-lg-7">
+                <!-- Badge -->
+                <div class="hero-badge mb-4" data-aos="fade-down" data-aos-delay="100">
+                    <span class="badge-pill-hero">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="7" fill="#D4A017"/><path d="M4 7l2 2 4-4" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>
+                        Under Tectonics Engineering Group
+                    </span>
+                </div>
+
+                <!-- Title -->
+                <h1 class="hero-title mb-4" data-aos="fade-up" data-aos-delay="200">
+                    {% if hero.title %}{{ hero.title }}{% else %}Engineering <span class="text-gold">Africa's</span> Future, <br class="d-none d-lg-block">Together{% endif %}
+                </h1>
+
+                <!-- Subtitle -->
+                <p class="hero-subtitle mb-5" data-aos="fade-up" data-aos-delay="300">
+                    {% if hero.description %}{{ hero.description }}{% else %}Terrabridge African Youth Fellowship connects Africa's brightest engineering minds with world-class mentors, cutting-edge laboratories, and international networks to build sustainable solutions for the continent's most pressing challenges.{% endif %}
+                </p>
+
+                <!-- CTA Buttons -->
+                <div class="hero-ctas d-flex flex-wrap gap-3 mb-5" data-aos="fade-up" data-aos-delay="400">
+                    <a href="{{ hero.cta_primary_url|default:'/fellowship/apply/' }}" class="btn btn-gold btn-lg px-5 rounded-pill">
+                        <i class="bi bi-rocket-takeoff me-2"></i>
+                        {{ hero.cta_primary_text|default:"Apply for Fellowship" }}
+                    </a>
+                    <a href="{% url 'website:about' %}" class="btn btn-outline-light btn-lg px-5 rounded-pill">
+                        <i class="bi bi-play-circle me-2"></i>
+                        Discover More
+                    </a>
+                </div>
+
+                <!-- Hero Stats -->
+                <div class="hero-stats d-flex flex-wrap gap-4" data-aos="fade-up" data-aos-delay="500">
+                    {% for stat in stats|slice:":4" %}
+                    <div class="hero-stat-item">
+                        <div class="stat-number" data-target="{{ stat.value }}">0</div>
+                        <div class="stat-suffix">{{ stat.suffix }}</div>
+                        <div class="stat-label">{{ stat.label }}</div>
+                    </div>
+                    {% empty %}
+                    <div class="hero-stat-item"><div class="stat-number" data-target="500">0</div><div class="stat-suffix">+</div><div class="stat-label">Fellows</div></div>
+                    <div class="hero-stat-item"><div class="stat-number" data-target="30">0</div><div class="stat-suffix">+</div><div class="stat-label">Countries</div></div>
+                    <div class="hero-stat-item"><div class="stat-number" data-target="100">0</div><div class="stat-suffix">+</div><div class="stat-label">Projects</div></div>
+                    <div class="hero-stat-item"><div class="stat-number" data-target="50">0</div><div class="stat-suffix">+</div><div class="stat-label">Partners</div></div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="col-lg-5 d-none d-lg-block" data-aos="fade-left" data-aos-delay="300">
+                <div class="hero-visual">
+                    <div class="hero-card-stack">
+                        <div class="hero-float-card card-1">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="float-icon"><i class="bi bi-trophy-fill text-gold"></i></div>
+                                <div>
+                                    <div class="float-title">Fellowship Active</div>
+                                    <div class="float-sub">Cohort 2024 Open</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hero-globe">
+                            <svg viewBox="0 0 200 200" class="globe-svg">
+                                <circle cx="100" cy="100" r="90" fill="none" stroke="rgba(212,160,23,0.3)" stroke-width="1"/>
+                                <circle cx="100" cy="100" r="70" fill="none" stroke="rgba(11,110,79,0.4)" stroke-width="1"/>
+                                <circle cx="100" cy="100" r="50" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+                                <ellipse cx="100" cy="100" rx="90" ry="35" fill="none" stroke="rgba(212,160,23,0.2)" stroke-width="1"/>
+                                <ellipse cx="100" cy="100" rx="90" ry="60" fill="none" stroke="rgba(11,110,79,0.2)" stroke-width="1"/>
+                                <line x1="100" y1="10" x2="100" y2="190" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                                <line x1="10" y1="100" x2="190" y2="100" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                                <!-- Africa outline placeholder dots -->
+                                <circle cx="105" cy="90" r="18" fill="rgba(11,110,79,0.5)" stroke="rgba(212,160,23,0.5)" stroke-width="1.5"/>
+                                <text x="100" y="95" text-anchor="middle" fill="#D4A017" font-size="10" font-family="Inter">AFRICA</text>
+                            </svg>
+                        </div>
+                        <div class="hero-float-card card-2">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="float-icon"><i class="bi bi-people-fill text-emerald"></i></div>
+                                <div>
+                                    <div class="float-title">500+ Fellows</div>
+                                    <div class="float-sub">Across 30+ Countries</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scroll Indicator -->
+    <div class="hero-scroll-indicator">
+        <div class="scroll-mouse"></div>
+        <span>Scroll to explore</span>
+    </div>
+</section>
+
+<!-- ===== IMPACT STATISTICS ===== -->
+<section class="impact-section py-5" style="background: var(--color-secondary);">
+    <div class="container">
+        <div class="row g-4">
+            {% for stat in stats %}
+            <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="100">
+                <div class="impact-card text-center py-4 px-3">
+                    {% if stat.icon_svg %}
+                    <div class="impact-icon mb-3">{{ stat.icon_svg|safe }}</div>
+                    {% endif %}
+                    <div class="impact-number counter-num" data-target="{{ stat.value }}">{{ stat.value }}</div>
+                    <div class="impact-suffix text-gold">{{ stat.suffix }}</div>
+                    <div class="impact-label text-white-50 mt-1">{{ stat.label }}</div>
+                    {% if stat.description %}<div class="impact-desc text-white-50 small mt-2">{{ stat.description }}</div>{% endif %}
+                </div>
+            </div>
+            {% empty %}
+            {% for s in "4"|make_list %}
+            <div class="col-6 col-md-3" data-aos="fade-up">
+                <div class="impact-card text-center py-4 px-3">
+                    <div class="impact-number text-gold fw-bold display-5">500+</div>
+                    <div class="impact-label text-white-50 mt-1">Fellows Trained</div>
+                </div>
+            </div>
+            {% endfor %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ===== ABOUT / VISION ===== -->
+{% if about %}
+<section class="about-section py-6" style="background: var(--color-light);">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6" data-aos="fade-right">
+                <div class="about-image-wrapper">
+                    {% if about.image %}
+                    <img src="{{ about.image.url }}" alt="{{ about.title }}" class="about-main-img">
+                    {% else %}
+                    <div class="about-placeholder-img d-flex align-items-center justify-content-center" style="height:450px; background: linear-gradient(135deg, #0B6E4F, #1F2937); border-radius:20px;">
+                        <svg width="120" height="120" viewBox="0 0 120 120" fill="none">
+                            <rect width="120" height="120" rx="20" fill="rgba(212,160,23,0.15)"/>
+                            <path d="M20 100V40L60 20L100 40V100" stroke="#D4A017" stroke-width="4" stroke-linejoin="round"/>
+                            <path d="M45 100V70H75V100" stroke="#D4A017" stroke-width="4"/>
+                            <path d="M20 60H100" stroke="rgba(212,160,23,0.5)" stroke-width="2"/>
+                            <circle cx="60" cy="38" r="8" fill="#0B6E4F" stroke="#D4A017" stroke-width="2"/>
+                        </svg>
+                    </div>
+                    {% endif %}
+                    <div class="about-badge-float">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="about-badge-icon"><i class="bi bi-shield-check-fill"></i></div>
+                            <div>
+                                <div class="about-badge-title">Est. 2020</div>
+                                <div class="about-badge-sub">Tectonics Engineering Group</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6" data-aos="fade-left">
+                <div class="section-tag mb-3">About Terrabridge</div>
+                <h2 class="section-title mb-4">{{ about.title }}</h2>
+                <div class="about-content mb-4 text-muted lh-lg">{{ about.content|safe|truncatewords_html:80 }}</div>
+                <div class="about-values d-flex flex-wrap gap-3 mb-4">
+                    {% for value in values|slice:":3" %}
+                    <div class="value-chip">
+                        <i class="bi bi-check2-circle text-emerald me-1"></i>
+                        {{ value.title }}
+                    </div>
+                    {% endfor %}
+                </div>
+                <a href="{% url 'website:about' %}" class="btn btn-primary rounded-pill px-5">
+                    Learn More <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ===== FELLOWSHIP PROGRAM ===== -->
+<section class="fellowship-section py-6 position-relative overflow-hidden" style="background: linear-gradient(135deg, #0B6E4F 0%, #064733 100%);">
+    <div class="section-bg-pattern fellowship-pattern"></div>
+    <div class="container position-relative" style="z-index:2;">
+        <div class="row justify-content-center text-center mb-5">
+            <div class="col-lg-7" data-aos="fade-up">
+                <div class="section-tag-light mb-3">Apply for Fellowship</div>
+                <h2 class="section-title text-white mb-3">Transform Your Future with Our Fellowship</h2>
+                <p class="text-white-50 lead">A world-class program designed to develop the next generation of African engineering leaders, innovators, and change-makers.</p>
+            </div>
+        </div>
+
+        {% if active_cohort %}
+        <div class="row justify-content-center mb-5">
+            <div class="col-lg-8">
+                <div class="cohort-alert-card" data-aos="zoom-in">
+                    <div class="d-flex align-items-center gap-4 flex-wrap">
+                        <div class="cohort-badge-live">
+                            <span class="live-dot"></span> NOW OPEN
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="text-white fw-bold fs-5">{{ active_cohort.name }}</div>
+                            <div class="text-white-50">Applications close: {{ active_cohort.application_close|date:"F j, Y" }}</div>
+                        </div>
+                        <a href="{% url 'fellowship:apply' %}" class="btn btn-gold rounded-pill px-4">
+                            Apply Now <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="row g-4">
+            {% with benefits="Engineering Mastery,Research Excellence,Global Network,Mentorship,Stipend Support,Certificate" %}
+            {% for benefit in benefits|split:"," %}
+            <div class="col-md-4 col-lg-2" data-aos="fade-up" data-aos-delay="100">
+                <div class="fellowship-benefit-card text-center p-4">
+                    <div class="benefit-icon mb-3">
+                        {% if forloop.counter == 1 %}<i class="bi bi-gear-wide-connected"></i>
+                        {% elif forloop.counter == 2 %}<i class="bi bi-lightbulb-fill"></i>
+                        {% elif forloop.counter == 3 %}<i class="bi bi-globe-americas"></i>
+                        {% elif forloop.counter == 4 %}<i class="bi bi-person-check-fill"></i>
+                        {% elif forloop.counter == 5 %}<i class="bi bi-currency-dollar"></i>
+                        {% else %}<i class="bi bi-patch-check-fill"></i>{% endif %}
+                    </div>
+                    <div class="benefit-name text-white fw-semibold">{{ benefit }}</div>
+                </div>
+            </div>
+            {% endfor %}
+            {% endwith %}
+        </div>
+    </div>
+</section>
+
+<!-- ===== FEATURED RESEARCH ===== -->
+{% if featured_projects %}
+<section class="research-section py-6" style="background: #fff;">
+    <div class="container">
+        <div class="row align-items-center mb-5">
+            <div class="col-lg-7" data-aos="fade-right">
+                <div class="section-tag mb-3">Innovation Showcase</div>
+                <h2 class="section-title">Engineering Solutions for Africa</h2>
+            </div>
+            <div class="col-lg-5 text-lg-end" data-aos="fade-left">
+                <a href="{% url 'research:projects' %}" class="btn btn-outline-primary rounded-pill px-4">View All Projects <i class="bi bi-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+        <div class="row g-4">
+            {% for project in featured_projects %}
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="project-card h-100">
+                    {% if project.featured_image %}
+                    <div class="project-image">
+                        <img src="{{ project.featured_image.url }}" alt="{{ project.title }}" class="w-100">
+                        <div class="project-image-overlay">
+                            <a href="{% url 'research:project_detail' project.slug %}" class="btn btn-gold btn-sm rounded-pill px-3">View Project</a>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="project-image-placeholder">
+                        <i class="bi bi-gear-fill"></i>
+                    </div>
+                    {% endif %}
+                    <div class="project-card-body p-4">
+                        <div class="d-flex gap-2 mb-3">
+                            <span class="badge-status status-{{ project.status }}">{{ project.get_status_display }}</span>
+                            <span class="badge-status status-stage">{{ project.get_stage_display }}</span>
+                        </div>
+                        <h5 class="project-title fw-bold mb-2">
+                            <a href="{% url 'research:project_detail' project.slug %}">{{ project.title }}</a>
+                        </h5>
+                        <p class="text-muted small mb-3">{{ project.short_description|truncatewords:20 }}</p>
+                        {% if project.team_lead %}
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="{{ project.team_lead.get_avatar_url }}" alt="" class="rounded-circle" width="28" height="28">
+                            <span class="small text-muted">{{ project.team_lead.get_full_name }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ===== TESTIMONIALS ===== -->
+{% if testimonials %}
+<section class="testimonials-section py-6" style="background: #F8F5F0;">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <div class="section-tag mb-3">What Fellows Say</div>
+            <h2 class="section-title">Voices from Our Community</h2>
+        </div>
+        <div class="swiper testimonial-swiper" data-aos="fade-up" data-aos-delay="200">
+            <div class="swiper-wrapper">
+                {% for t in testimonials %}
+                <div class="swiper-slide">
+                    <div class="testimonial-card">
+                        <div class="testimonial-quote">
+                            <svg width="40" height="30" viewBox="0 0 40 30" fill="none"><path d="M0 30V18C0 8.4 5.6 2 16.8 0L18 3.6C12.4 5.2 9.6 9.2 9.6 15.6H16V30H0ZM24 30V18C24 8.4 29.6 2 40.8 0L42 3.6C36.4 5.2 33.6 9.2 33.6 15.6H40V30H24Z" fill="rgba(11,110,79,0.12)"/></svg>
+                        </div>
+                        <p class="testimonial-text">"{{ t.quote }}"</p>
+                        <div class="d-flex align-items-center gap-3 mt-4">
+                            {% if t.photo %}
+                            <img src="{{ t.photo.url }}" alt="{{ t.name }}" class="testimonial-avatar">
+                            {% else %}
+                            <div class="testimonial-avatar-placeholder"><i class="bi bi-person-fill"></i></div>
+                            {% endif %}
+                            <div>
+                                <div class="testimonial-name fw-bold">{{ t.name }}</div>
+                                <div class="testimonial-title text-muted small">{{ t.title }}{% if t.organization %}, {{ t.organization }}{% endif %}</div>
+                                {% if t.country %}<div class="testimonial-country small text-gold"><i class="bi bi-geo-alt-fill me-1"></i>{{ t.country }}</div>{% endif %}
+                            </div>
+                            <div class="ms-auto">
+                                <div class="d-flex gap-1">
+                                    {% for i in "12345" %}
+                                    {% if forloop.counter <= t.rating %}
+                                    <i class="bi bi-star-fill text-gold"></i>
+                                    {% else %}
+                                    <i class="bi bi-star text-muted"></i>
+                                    {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="swiper-pagination mt-4"></div>
+            <div class="swiper-button-prev"></div>
+            <div class="swiper-button-next"></div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ===== LATEST NEWS ===== -->
+{% if recent_news %}
+<section class="news-section py-6" style="background:#fff;">
+    <div class="container">
+        <div class="row align-items-center mb-5">
+            <div class="col-lg-7" data-aos="fade-right">
+                <div class="section-tag mb-3">News & Updates</div>
+                <h2 class="section-title">Latest from Terrabridge</h2>
+            </div>
+            <div class="col-lg-5 text-lg-end" data-aos="fade-left">
+                <a href="{% url 'website:news_list' %}" class="btn btn-outline-primary rounded-pill px-4">All Articles <i class="bi bi-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+        <div class="row g-4">
+            {% for article in recent_news|slice:":3" %}
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                <article class="news-card h-100">
+                    {% if article.featured_image %}
+                    <div class="news-image">
+                        <a href="{% url 'website:news_detail' article.slug %}">
+                            <img src="{{ article.featured_image.url }}" alt="{{ article.title }}" class="w-100">
+                        </a>
+                        <span class="news-category-badge">{{ article.get_category_display }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="news-body p-4">
+                        <div class="news-meta d-flex align-items-center gap-3 mb-3">
+                            <span class="small text-muted"><i class="bi bi-calendar3 me-1"></i>{{ article.published_at|date:"M j, Y"|default:article.created_at|date:"M j, Y" }}</span>
+                            <span class="small text-muted"><i class="bi bi-eye me-1"></i>{{ article.views_count }}</span>
+                        </div>
+                        <h5 class="news-title fw-bold mb-2">
+                            <a href="{% url 'website:news_detail' article.slug %}">{{ article.title }}</a>
+                        </h5>
+                        <p class="news-excerpt text-muted small mb-3">{{ article.excerpt|default:article.content|striptags|truncatewords:20 }}</p>
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center gap-2">
+                                {% if article.author %}
+                                <img src="{{ article.author.get_avatar_url }}" alt="" class="rounded-circle" width="26" height="26">
+                                <span class="small text-muted">{{ article.author.get_full_name }}</span>
+                                {% endif %}
+                            </div>
+                            <a href="{% url 'website:news_detail' article.slug %}" class="btn-read-more">Read More <i class="bi bi-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ===== UPCOMING EVENTS ===== -->
+{% if upcoming_events %}
+<section class="events-section py-6" style="background: var(--color-secondary);">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <div class="section-tag-light mb-3">Don't Miss Out</div>
+            <h2 class="section-title text-white">Upcoming Events</h2>
+        </div>
+        <div class="row g-4">
+            {% for event in upcoming_events %}
+            <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="100">
+                <div class="event-card h-100">
+                    <div class="event-date-badge">
+                        <span class="event-day">{{ event.start_date|date:"j" }}</span>
+                        <span class="event-month">{{ event.start_date|date:"M" }}</span>
+                    </div>
+                    {% if event.featured_image %}
+                    <img src="{{ event.featured_image.url }}" alt="{{ event.title }}" class="event-image w-100">
+                    {% endif %}
+                    <div class="event-body p-3">
+                        <span class="event-type-badge">{{ event.get_type_display }}</span>
+                        <h6 class="event-title text-white fw-bold mt-2 mb-1">
+                            <a href="{% url 'website:event_detail' event.slug %}">{{ event.title }}</a>
+                        </h6>
+                        <div class="event-meta text-white-50 small">
+                            <i class="bi bi-geo-alt me-1"></i>{{ event.location|default:"Virtual" }}
+                        </div>
+                        {% if event.registration_url %}
+                        <a href="{{ event.registration_url }}" target="_blank" class="btn btn-gold btn-sm rounded-pill mt-3 w-100">Register</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-5">
+            <a href="{% url 'website:events_list' %}" class="btn btn-outline-light rounded-pill px-5">View All Events <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ===== PARTNERS ===== -->
+{% if partners %}
+<section class="partners-section py-5" style="background: #F8F5F0;">
+    <div class="container">
+        <div class="text-center mb-4" data-aos="fade-up">
+            <div class="section-tag mb-2">Trusted By</div>
+            <h3 class="fw-bold text-dark">Our Global Partners & Supporters</h3>
+        </div>
+        <div class="partners-marquee-wrapper">
+            <div class="partners-marquee">
+                {% for partner in partners %}
+                <div class="partner-logo-item">
+                    {% if partner.logo %}
+                    <a href="{{ partner.website_url|default:'#' }}" target="_blank" title="{{ partner.name }}">
+                        <img src="{{ partner.logo.url }}" alt="{{ partner.name }}" class="partner-logo-img">
+                    </a>
+                    {% else %}
+                    <div class="partner-name-fallback">{{ partner.name }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ===== CALL TO ACTION ===== -->
+<section class="cta-section py-6 position-relative overflow-hidden" style="background: linear-gradient(135deg, #0B6E4F, #064733);">
+    <div class="cta-pattern"></div>
+    <div class="container position-relative" style="z-index:2;">
+        <div class="row justify-content-center text-center">
+            <div class="col-lg-8" data-aos="zoom-in">
+                <div class="section-tag-light mb-3">Ready to Start?</div>
+                <h2 class="section-title text-white mb-4">Join Africa's Most Ambitious <br>Fellowship Program</h2>
+                <p class="text-white-50 lead mb-5">Be part of a generation of engineers and innovators reshaping the African continent and the world. Your breakthrough starts here.</p>
+                <div class="d-flex flex-wrap gap-3 justify-content-center">
+                    <a href="{% url 'fellowship:apply' %}" class="btn btn-gold btn-lg rounded-pill px-5">
+                        <i class="bi bi-rocket-takeoff me-2"></i>Apply for Fellowship
+                    </a>
+                    <a href="{% url 'website:contact' %}" class="btn btn-outline-light btn-lg rounded-pill px-5">
+                        <i class="bi bi-envelope me-2"></i>Contact Us
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Testimonial Swiper
+    new Swiper('.testimonial-swiper', {
+        slidesPerView: 1,
+        spaceBetween: 30,
+        loop: true,
+        autoplay: { delay: 5000, disableOnInteraction: false },
+        pagination: { el: '.swiper-pagination', clickable: true },
+        navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
+        breakpoints: {
+            768: { slidesPerView: 2 },
+            1024: { slidesPerView: 3 },
+        }
+    });
+
+    // Counter Animation
+    const counters = document.querySelectorAll('.counter-num, .stat-number');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const el = entry.target;
+                const target = parseFloat(el.dataset.target) || 0;
+                if (typeof CountUp !== 'undefined') {
+                    const cu = new CountUp.CountUp(el, target, { duration: 2.5 });
+                    cu.start();
+                }
+                observer.unobserve(el);
+            }
+        });
+    }, { threshold: 0.5 });
+
+    counters.forEach(c => observer.observe(c));
+});
+</script>
+{% endblock %}
+

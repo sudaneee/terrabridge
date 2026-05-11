@@ -1,0 +1,40 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block dashboard_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Notifications</h4>
+    <form method="post" action="{% url 'dashboard:mark_notifications_read' %}">
+        {% csrf_token %}
+        <button class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+            <i class="bi bi-check2-all me-1"></i>Mark All Read
+        </button>
+    </form>
+</div>
+<div class="tb-card">
+    {% for notif in notifications %}
+    <div class="d-flex gap-3 p-4 border-bottom {% if not notif.is_read %}bg-light{% endif %}">
+        <div class="flex-shrink-0">
+            <div class="rounded-circle d-flex align-items-center justify-content-center"
+                 style="width:40px;height:40px;background:rgba(11,110,79,0.1);">
+                <i class="bi bi-bell-fill text-success"></i>
+            </div>
+        </div>
+        <div class="flex-grow-1">
+            <div class="fw-semibold small">{{ notif.title }}</div>
+            <div class="text-muted small">{{ notif.message }}</div>
+            <div class="text-muted mt-1" style="font-size:0.75rem;">
+                {{ notif.created_at|date:"M j, Y g:i A" }}
+            </div>
+        </div>
+        {% if not notif.is_read %}
+        <span class="badge-success align-self-start flex-shrink-0">New</span>
+        {% endif %}
+    </div>
+    {% empty %}
+    <div class="text-center py-5">
+        <i class="bi bi-bell fs-1 text-muted mb-3 d-block"></i>
+        <h5 class="text-muted">You're all caught up!</h5>
+        <p class="text-muted small">No notifications at this time.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

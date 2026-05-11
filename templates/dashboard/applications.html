@@ -1,0 +1,119 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block dashboard_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Applications</h4>
+</div>
+
+<div class="tb-card mb-4 p-3">
+    <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-4">
+            <input type="text" name="q" value="{{ search }}" class="form-control form-control-sm rounded-pill"
+                   placeholder="Search by name or tracking ID...">
+        </div>
+        <div class="col-md-3">
+            <select name="status" class="form-select form-select-sm rounded-pill">
+                <option value="">All Statuses</option>
+                <option value="submitted" {% if status_filter == 'submitted' %}selected{% endif %}>Submitted</option>
+                <option value="under_review" {% if status_filter == 'under_review' %}selected{% endif %}>Under Review</option>
+                <option value="shortlisted" {% if status_filter == 'shortlisted' %}selected{% endif %}>Shortlisted</option>
+                <option value="accepted" {% if status_filter == 'accepted' %}selected{% endif %}>Accepted</option>
+                <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Rejected</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="cohort" class="form-select form-select-sm rounded-pill">
+                <option value="">All Cohorts</option>
+                {% for cohort in cohorts %}
+                <option value="{{ cohort.id }}" {% if cohort_filter == cohort.id|stringformat:'s' %}selected{% endif %}>
+                    {{ cohort.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-primary btn-sm rounded-pill w-100">Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="tb-card">
+    <div class="table-responsive">
+        <table class="tb-table">
+            <thead>
+                <tr>
+                    <th>Applicant</th>
+                    <th>Cohort</th>
+                    <th>Status</th>
+                    <th>Score</th>
+                    <th>Submitted</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in applications %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="{{ app.applicant.get_avatar_url }}" alt="" class="rounded-circle"
+                                 width="36" height="36" style="object-fit:cover;">
+                            <div>
+                                <div class="fw-semibold small">{{ app.applicant.get_full_name }}</div>
+                                <div style="font-size:0.7rem;" class="text-muted">{{ app.tracking_id }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="small text-muted">{{ app.cohort.name|truncatewords:3 }}</td>
+                    <td>
+                        <span class="{% if app.status == 'accepted' %}badge-success
+                                     {% elif app.status == 'rejected' %}badge-danger
+                                     {% elif app.status == 'submitted' %}badge-warning
+                                     {% else %}badge-secondary{% endif %}">
+                            {{ app.get_status_display }}
+                        </span>
+                    </td>
+                    <td class="small">{{ app.overall_score|default:"—" }}</td>
+                    <td class="small text-muted">{{ app.submitted_at|date:"M j, Y"|default:"—" }}</td>
+                    <td>
+                        <a href="{% url 'dashboard:review_application' app.pk %}"
+                           class="btn btn-xs btn-outline-primary rounded-pill"
+                           style="font-size:0.75rem;padding:3px 10px;">Review</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-5">
+                        <i class="bi bi-inbox fs-2 mb-2 d-block"></i>No applications found
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if applications.has_other_pages %}
+<nav class="mt-4 d-flex justify-content-center">
+    <ul class="pagination gap-1">
+        {% if applications.has_previous %}
+        <li class="page-item">
+            <a class="page-link rounded-pill" href="?page={{ applications.previous_page_number }}&status={{ status_filter }}&q={{ search }}">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+        </li>
+        {% endif %}
+        {% for num in applications.paginator.page_range %}
+        <li class="page-item {% if applications.number == num %}active{% endif %}">
+            <a class="page-link rounded-pill" href="?page={{ num }}&status={{ status_filter }}&q={{ search }}">{{ num }}</a>
+        </li>
+        {% endfor %}
+        {% if applications.has_next %}
+        <li class="page-item">
+            <a class="page-link rounded-pill" href="?page={{ applications.next_page_number }}&status={{ status_filter }}&q={{ search }}">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

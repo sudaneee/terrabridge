@@ -1,0 +1,84 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block dashboard_content %}
+<div class="mb-4">
+    <h4 class="fw-bold mb-1">User Management</h4>
+    <p class="text-muted mb-0 small">Manage all platform users and their roles.</p>
+</div>
+
+<div class="tb-card mb-4 p-3">
+    <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-6">
+            <input type="text" name="q" value="{{ search }}" class="form-control form-control-sm rounded-pill"
+                   placeholder="Search by name or email...">
+        </div>
+        <div class="col-md-4">
+            <select name="role" class="form-select form-select-sm rounded-pill">
+                <option value="">All Roles</option>
+                <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Administrator</option>
+                <option value="staff" {% if role_filter == 'staff' %}selected{% endif %}>Staff</option>
+                <option value="reviewer" {% if role_filter == 'reviewer' %}selected{% endif %}>Reviewer</option>
+                <option value="fellow" {% if role_filter == 'fellow' %}selected{% endif %}>Fellow</option>
+                <option value="applicant" {% if role_filter == 'applicant' %}selected{% endif %}>Applicant</option>
+                <option value="public" {% if role_filter == 'public' %}selected{% endif %}>Public</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-primary btn-sm rounded-pill w-100">Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="tb-card">
+    <div class="table-responsive">
+        <table class="tb-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Verified</th>
+                    <th>Joined</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="{{ u.get_avatar_url }}" alt="" class="rounded-circle"
+                                 width="36" height="36" style="object-fit:cover;">
+                            <div>
+                                <div class="fw-semibold small">{{ u.get_full_name|default:u.username }}</div>
+                                <div style="font-size:0.75rem;" class="text-muted">{{ u.email }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge-secondary">{{ u.get_role_display }}</span>
+                    </td>
+                    <td>
+                        {% if u.is_active %}
+                        <span class="badge-success">Active</span>
+                        {% else %}
+                        <span class="badge-danger">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if u.is_verified %}
+                        <i class="bi bi-patch-check-fill text-success"></i>
+                        {% else %}
+                        <i class="bi bi-patch-check text-muted"></i>
+                        {% endif %}
+                    </td>
+                    <td class="small text-muted">{{ u.date_joined|date:"M j, Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-5">No users found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

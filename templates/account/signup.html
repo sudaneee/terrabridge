@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Account | {{ site_settings.site_name|default:"Terrabridge" }}{% endblock %}
+
+{% block body_class %}auth-page{% endblock %}
+
+{% block extra_head %}
+<style>
+body.auth-page { background: #0a1628; }
+body.auth-page .tb-navbar { position: relative; background: rgba(10,22,40,0.98) !important; }
+.auth-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 6rem 1rem 3rem;
+    background: linear-gradient(135deg, #0a1628 0%, #0B6E4F 100%);
+    position: relative;
+    overflow: hidden;
+}
+.auth-wrapper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+}
+.auth-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 2.5rem;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+    width: 100%;
+    max-width: 520px;
+    position: relative;
+    z-index: 1;
+    margin: auto;
+}
+.auth-logo { display: flex; align-items: center; gap: 12px; justify-content: center; margin-bottom: 2rem; text-decoration: none; }
+.auth-logo-main { display: block; font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.2rem; color: var(--color-secondary); }
+.auth-logo-sub { display: block; font-size: 0.65rem; color: var(--color-primary); text-transform: uppercase; letter-spacing: 1.5px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <a href="{% url 'website:home' %}" class="auth-logo">
+            <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                <rect width="36" height="36" rx="9" fill="#D4A017"/>
+                <path d="M8 28V13L18 9L28 13V28" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M13 28V21H23V28" stroke="#fff" stroke-width="2.5"/>
+            </svg>
+            <div>
+                <span class="auth-logo-main">Terrabridge</span>
+                <span class="auth-logo-sub">African Youth Fellowship</span>
+            </div>
+        </a>
+
+        <div class="text-center mb-4">
+            <h4 class="fw-bold mb-1" style="font-family:'Playfair Display',serif;">Create Your Account</h4>
+            <p class="text-muted small mb-0">Join Africa's most ambitious engineering fellowship</p>
+        </div>
+
+        <form method="post" action="{% url 'account_signup' %}">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger rounded-3 border-0 small mb-3">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="row g-3 mb-3">
+                <div class="col-6">
+                    <label class="form-label fw-semibold small">First Name</label>
+                    <input type="text" name="first_name" value="{{ form.first_name.value|default:'' }}"
+                           class="form-control {% if form.first_name.errors %}is-invalid{% endif %}"
+                           placeholder="First name" required>
+                    {% if form.first_name.errors %}<div class="invalid-feedback">{{ form.first_name.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-6">
+                    <label class="form-label fw-semibold small">Last Name</label>
+                    <input type="text" name="last_name" value="{{ form.last_name.value|default:'' }}"
+                           class="form-control {% if form.last_name.errors %}is-invalid{% endif %}"
+                           placeholder="Last name" required>
+                    {% if form.last_name.errors %}<div class="invalid-feedback">{{ form.last_name.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold small">Email Address</label>
+                <input type="email" name="email" value="{{ form.email.value|default:'' }}"
+                       class="form-control {% if form.email.errors %}is-invalid{% endif %}"
+                       placeholder="your@email.com" required>
+                {% if form.email.errors %}<div class="invalid-feedback">{{ form.email.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold small">Username</label>
+                <input type="text" name="username" value="{{ form.username.value|default:'' }}"
+                       class="form-control {% if form.username.errors %}is-invalid{% endif %}"
+                       placeholder="Choose a username" required>
+                {% if form.username.errors %}<div class="invalid-feedback">{{ form.username.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold small">Password</label>
+                <input type="password" name="password1"
+                       class="form-control {% if form.password1.errors %}is-invalid{% endif %}"
+                       placeholder="Create a strong password" required>
+                {% if form.password1.errors %}<div class="invalid-feedback">{{ form.password1.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-semibold small">Confirm Password</label>
+                <input type="password" name="password2"
+                       class="form-control {% if form.password2.errors %}is-invalid{% endif %}"
+                       placeholder="Repeat your password" required>
+                {% if form.password2.errors %}<div class="invalid-feedback">{{ form.password2.errors.0 }}</div>{% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill fw-semibold">
+                <i class="bi bi-person-plus me-2"></i>Create Account
+            </button>
+
+            <p class="text-center text-muted small mt-3 mb-0">
+                Already have an account?
+                <a href="{% url 'account_login' %}" class="text-primary fw-semibold ms-1">Sign In</a>
+            </p>
+        </form>
+    </div>
+</div>
+{% endblock %}

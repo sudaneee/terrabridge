@@ -1,0 +1,43 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block dashboard_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">My Lab Bookings</h4>
+    <a href="{% url 'labs:home' %}" class="btn btn-primary btn-sm rounded-pill px-3">
+        <i class="bi bi-plus-lg me-1"></i>Book a Lab
+    </a>
+</div>
+<div class="tb-card">
+    <div class="table-responsive">
+        <table class="tb-table">
+            <thead>
+                <tr>
+                    <th>Laboratory</th>
+                    <th>Date & Time</th>
+                    <th>Purpose</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                <tr>
+                    <td class="fw-semibold">{{ booking.lab.name }}</td>
+                    <td class="small text-muted">{{ booking.start_datetime|date:"M j, Y" }}<br>{{ booking.start_datetime|date:"g:i A" }}</td>
+                    <td class="small">{{ booking.get_purpose_display }}</td>
+                    <td>
+                        <span class="{% if booking.status == 'approved' %}badge-success{% elif booking.status == 'rejected' %}badge-danger{% elif booking.status == 'pending' %}badge-warning{% else %}badge-secondary{% endif %}">
+                            {{ booking.get_status_display }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted py-5">
+                        <i class="bi bi-calendar2-x fs-2 mb-2 d-block"></i>No bookings yet
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

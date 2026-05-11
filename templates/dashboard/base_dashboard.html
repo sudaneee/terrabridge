@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block body_class %}dashboard-body{% endblock %}
+
+{% block extra_head %}
+<style>
+body.dashboard-body { background: #f4f6fa; }
+body.dashboard-body .tb-navbar { display: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+        <div class="sidebar-brand">
+            <a href="{% url 'website:home' %}" class="d-flex align-items-center gap-2 text-decoration-none">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <rect width="32" height="32" rx="8" fill="#D4A017"/>
+                    <path d="M7 26V12L16 8L25 12V26" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M12 26V19H20V26" stroke="#fff" stroke-width="2"/>
+                </svg>
+                <div>
+                    <div class="text-white fw-bold" style="font-size:0.95rem; line-height:1;">Terrabridge</div>
+                    <div style="font-size:0.65rem; color:rgba(255,255,255,0.5); letter-spacing:1px;">DASHBOARD</div>
+                </div>
+            </a>
+        </div>
+
+        <nav class="sidebar-nav">
+            <!-- Main -->
+            <div class="sidebar-section-title">Main</div>
+            <div class="sidebar-nav-item">
+                <a href="{% url 'dashboard:home' %}" class="sidebar-nav-link {% if request.resolver_match.url_name == 'home' and request.resolver_match.namespace == 'dashboard' %}active{% endif %}">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+            </div>
+
+            {% if user.role in 'admin,staff' or user.is_staff %}
+            <div class="sidebar-section-title">Administration</div>
+            <div class="sidebar-nav-item">
+                <a href="{% url 'dashboard:applications' %}" class="sidebar-nav-link">
+                    <i class="bi bi-file-earmark-text"></i> Applications
+                    {% if pending_count %}<span class="ms-auto badge bg-warning text-dark">{{ pending_count }}</span>{% endif %}
+                </a>
+            </div>
+            <div class="sidebar-nav-item">
+                <a href="{% url 'dashboard:users' %}" class="sidebar-nav-link">
+                    <i class="bi bi-people"></i> User Management
+                </a>
+            </div>
+            <div class="sidebar-nav-item">
+                <a href="{% url 'dashboard:analytics' %}" class="sidebar-nav-link">
+                    <i class="bi bi-bar-chart-line"></i> Analytics
+                </a>
+            </div>
+            <div class="sidebar-nav-item">
+                <a href="/admin/" class="sidebar-nav-link">
+                    <i class="bi bi-shield-lock"></i> Admin Panel
+                </a>
+            </div>
+            {% endif %}
+
+            <div class="sidebar-section-title">Fellowship</div>
+            <div class="sidebar-nav-item">
+                <a href="{% url 'fellowship:my_application' %}" class="sidebar-nav-link">
+                    <i class="bi bi-journal-check"></i> My Applications
+                </a>
+            </div>
+            <div class="sidebar-nav-item">
+                <a href="{% url 'fellowship:apply' %}" class="sidebar-nav-link">
+                    <i class="bi bi-send"></i> Apply Now
+                </a>
+            </div>
+
+            <div class="sidebar-section-title">Learning</div>
+            <div class="sidebar-nav-item">
+                <a href="{% url 'learning:my_courses' %}" class="sidebar-nav-link">
+                    <i class="bi bi-book"></i> My Courses
+                </a>
+            </div>
+            <div class="sidebar-nav-item">
+                <a href="{% url 'learning:courses' %}" class="sidebar-nav-link">
+                    <i class="bi bi-collection"></i> Browse Courses
+                </a>
+            </div>
+            <div class="sidebar-nav-item">
+                <a href="{% url 'learning:certificates' %}" class="sidebar-nav-link">
+                    <i class="bi bi-patch-check"></i> Certificates
+                </a>
+            </div>
+
+            <div class="sidebar-section-title">Community</div>
+            <div class="sidebar-nav-item">
+                <a href="{% url 'communications:inbox' %}" class="sidebar-nav-link">
+                    <i class="bi bi-envelope"></i> Messages
+                </a>
+            </div>
+            <div class="sidebar-nav-item">
+                <a href="{% url 'communications:forum' %}" class="sidebar-nav-link">
+                    <i class="bi bi-chat-dots"></i> Forum
+                </a>
+            </div>
+            <div class="sidebar-nav-item">
+                <a href="{% url 'accounts:directory' %}" class="sidebar-nav-link">
+                    <i class="bi bi-person-lines-fill"></i> Fellow Directory
+                </a>
+            </div>
+
+            <div class="sidebar-section-title">Labs & Research</div>
+            <div class="sidebar-nav-item">
+                <a href="{% url 'labs:home' %}" class="sidebar-nav-link">
+                    <i class="bi bi-flask"></i> Laboratories
+                </a>
+            </div>
+            <div class="sidebar-nav-item">
+                <a href="{% url 'labs:my_bookings' %}" class="sidebar-nav-link">
+                    <i class="bi bi-calendar-check"></i> My Bookings
+                </a>
+            </div>
+            <div class="sidebar-nav-item">
+                <a href="{% url 'research:home' %}" class="sidebar-nav-link">
+                    <i class="bi bi-lightbulb"></i> Research Portal
+                </a>
+            </div>
+        </nav>
+
+        <!-- Sidebar Footer -->
+        <div class="sidebar-footer" style="padding:1rem; border-top:1px solid rgba(255,255,255,0.08);">
+            <div class="d-flex align-items-center gap-3">
+                <img src="{{ user.get_avatar_url }}" alt="" class="rounded-circle" width="36" height="36" style="border:2px solid #D4A017; object-fit:cover;">
+                <div style="min-width:0;">
+                    <div class="text-white fw-semibold" style="font-size:0.8rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ user.get_full_name }}</div>
+                    <div style="font-size:0.7rem; color:rgba(255,255,255,0.45);">{{ user.get_role_display }}</div>
+                </div>
+                <a href="{% url 'account_logout' %}" class="ms-auto text-white-50" title="Logout" style="font-size:1.1rem;">
+                    <i class="bi bi-box-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dashboard-main">
+        <!-- Topbar -->
+        <div class="dashboard-topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-sm btn-outline-secondary d-lg-none" id="sidebarToggle">
+                    <i class="bi bi-list"></i>
+                </button>
+                <nav aria-label="breadcrumb" class="d-none d-md-block">
+                    <ol class="breadcrumb mb-0 small">
+                        <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}" class="text-muted">Dashboard</a></li>
+                        {% block breadcrumbs %}{% endblock %}
+                    </ol>
+                </nav>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <a href="{% url 'dashboard:notifications' %}" class="position-relative text-muted">
+                    <i class="bi bi-bell fs-5"></i>
+                    {% if unread_notifications %}
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark" style="font-size:0.6rem;">{{ unread_notifications }}</span>
+                    {% endif %}
+                </a>
+                <a href="{% url 'website:home' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                    <i class="bi bi-globe2 me-1"></i>Website
+                </a>
+                <a href="{% url 'accounts:profile' %}">
+                    <img src="{{ user.get_avatar_url }}" alt="{{ user.get_full_name }}" width="36" height="36" class="rounded-circle" style="border:2px solid #0B6E4F; object-fit:cover;">
+                </a>
+            </div>
+        </div>
+
+        <!-- Page Content -->
+        <div class="dashboard-content">
+            {% block dashboard_content %}{% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}

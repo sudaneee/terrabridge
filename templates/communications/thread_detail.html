@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="py-6" style="margin-top:80px;">
+    <div class="container">
+        <div class="mb-4">
+            <a href="{% url 'communications:forum' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                <i class="bi bi-arrow-left me-1"></i>Back to Forum
+            </a>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="tb-card p-4 mb-4">
+                    <h3 class="fw-bold mb-3">{{ thread.title }}</h3>
+                    <div class="d-flex align-items-center gap-3 text-muted small mb-4 pb-3 border-bottom">
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="{{ thread.author.get_avatar_url }}" alt="" class="rounded-circle"
+                                 width="28" height="28" style="object-fit:cover;">
+                            {{ thread.author.get_full_name }}
+                        </div>
+                        <span><i class="bi bi-calendar3 me-1"></i>{{ thread.created_at|date:"F j, Y" }}</span>
+                        <span><i class="bi bi-eye me-1"></i>{{ thread.views_count }} views</span>
+                    </div>
+                    <div class="lh-lg text-muted">{{ thread.content }}</div>
+                </div>
+
+                {% for reply in replies %}
+                <div class="tb-card p-4 mb-3">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <img src="{{ reply.author.get_avatar_url }}" alt="" class="rounded-circle"
+                             width="36" height="36" style="object-fit:cover; border:2px solid #D4A017;">
+                        <div>
+                            <div class="fw-semibold">{{ reply.author.get_full_name }}</div>
+                            <div class="small text-muted">{{ reply.created_at|date:"M j, Y g:i A" }}</div>
+                        </div>
+                        {% if reply.is_solution %}
+                        <span class="badge-success ms-auto">Solution</span>
+                        {% endif %}
+                    </div>
+                    <div class="lh-lg text-muted">{{ reply.content }}</div>
+                </div>
+                {% endfor %}
+
+                {% if user.is_authenticated and not thread.is_locked %}
+                <div class="tb-card p-4 mt-4">
+                    <h6 class="fw-bold mb-3">Post a Reply</h6>
+                    <form method="post">
+                        {% csrf_token %}
+                        <textarea name="content" class="form-control mb-3" rows="4"
+                                  placeholder="Share your thoughts..." required></textarea>
+                        <button class="btn btn-primary rounded-pill px-4">
+                            <i class="bi bi-send me-2"></i>Post Reply
+                        </button>
+                    </form>
+                </div>
+                {% elif thread.is_locked %}
+                <div class="alert alert-secondary rounded-3 border-0 mt-4">
+                    <i class="bi bi-lock-fill me-2"></i>This thread is locked and no longer accepts replies.
+                </div>
+                {% elif not user.is_authenticated %}
+                <div class="alert alert-info rounded-3 border-0 mt-4">
+                    <i class="bi bi-person-lock me-2"></i>
+                    <a href="{% url 'account_login' %}">Sign in</a> to post a reply.
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="col-lg-4">
+                <div class="tb-card p-4 sticky-top" style="top:100px;">
+                    <h6 class="fw-bold mb-3">Thread Info</h6>
+                    <ul class="list-unstyled small">
+                        <li class="py-2 border-bottom d-flex justify-content-between">
+                            <span class="text-muted">Category</span>
+                            <span class="fw-semibold">{{ thread.get_category_display }}</span>
+                        </li>
+                        <li class="py-2 border-bottom d-flex justify-content-between">
+                            <span class="text-muted">Replies</span>
+                            <span class="fw-semibold">{{ replies.count }}</span>
+                        </li>
+                        <li class="py-2 d-flex justify-content-between">
+                            <span class="text-muted">Views</span>
+                            <span class="fw-semibold">{{ thread.views_count }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <h1 class="page-hero-title">Support Our Mission</h1>
+        <p class="page-hero-subtitle">Your generosity fuels Africa's next generation of engineers and innovators.</p>
+    </div>
+</section>
+<section class="py-6">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="section-tag mb-3">Make a Difference</div>
+            <h2 class="section-title">Choose Your Impact Level</h2>
+        </div>
+        <div class="row g-4 justify-content-center">
+            {% for tier in tiers %}
+            <div class="col-md-4">
+                <div class="tb-card p-4 text-center h-100 {% if tier.is_featured %}border border-2{% endif %} hover-lift" style="{% if tier.is_featured %}border-color:{{ tier.color }}!important;{% endif %}">
+                    {% if tier.is_featured %}<div class="badge-success mb-3">Most Popular</div>{% endif %}
+                    <div class="fw-bold display-6 mb-1" style="color:{{ tier.color }};">${{ tier.amount }}</div>
+                    <div class="fw-bold h5 mb-3">{{ tier.name }}</div>
+                    <p class="text-muted small mb-4">{{ tier.description }}</p>
+                    {% if tier.get_benefits_list %}
+                    <ul class="text-start small mb-4 ps-3">
+                        {% for b in tier.get_benefits_list %}
+                        <li class="mb-2"><i class="bi bi-check2-circle text-success me-2"></i>{{ b }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                    <a href="{% url 'website:contact' %}" class="btn rounded-pill px-4 w-100 {% if tier.is_featured %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                        Donate {{ tier.currency }} {{ tier.amount }}
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-5 p-5 rounded-4" style="background:rgba(11,110,79,0.05);">
+            <h4 class="fw-bold mb-3">Custom Donation</h4>
+            <p class="text-muted mb-4">Want to contribute a different amount? Contact us to arrange a custom donation.</p>
+            <a href="{% url 'website:contact' %}" class="btn btn-outline-primary rounded-pill px-5">Contact Us</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

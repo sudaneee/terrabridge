@@ -1,0 +1,88 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block dashboard_content %}
+<div class="mb-4">
+    <a href="{% url 'fellowship:my_application' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3 mb-3">
+        <i class="bi bi-arrow-left me-1"></i>Back to Applications
+    </a>
+    <h4 class="fw-bold mb-1">Application Status</h4>
+    <p class="text-muted mb-0 small">Tracking ID: <code>{{ app.tracking_id }}</code></p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="tb-card mb-4">
+            <div class="tb-card-header">
+                <h6 class="fw-bold mb-0">{{ app.cohort.program.name }}</h6>
+                <span class="{% if app.status == 'accepted' %}badge-success{% elif app.status == 'rejected' %}badge-danger{% elif app.status == 'submitted' %}badge-warning{% else %}badge-secondary{% endif %}">
+                    {{ app.get_status_display }}
+                </span>
+            </div>
+            <div class="tb-card-body">
+                <!-- Status Timeline -->
+                <div class="application-timeline">
+                    {% with statuses="draft,submitted,under_review,shortlisted,interview_scheduled,accepted" %}
+                    {% for status in statuses|split:"," %}
+                    <div class="timeline-item {% if app.status == status %}active{% elif forloop.counter < statuses_list_index %}done{% endif %}">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="fw-semibold small">{{ status|capfirst|cut:'_' }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% endwith %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Application Details -->
+        <div class="tb-card">
+            <div class="tb-card-header"><h6 class="fw-bold mb-0">Application Summary</h6></div>
+            <div class="tb-card-body">
+                <div class="row g-3">
+                    <div class="col-sm-6"><div class="small text-muted">Cohort</div><div class="fw-semibold">{{ app.cohort.name }}</div></div>
+                    <div class="col-sm-6"><div class="small text-muted">Submitted</div><div class="fw-semibold">{{ app.submitted_at|date:"F j, Y"|default:"Not submitted" }}</div></div>
+                    <div class="col-sm-6"><div class="small text-muted">Institution</div><div class="fw-semibold">{{ app.institution|default:"—" }}</div></div>
+                    <div class="col-sm-6"><div class="small text-muted">Field of Study</div><div class="fw-semibold">{{ app.field_of_study|default:"—" }}</div></div>
+                </div>
+                {% if app.rejection_reason and app.status == 'rejected' %}
+                <div class="alert alert-danger mt-3 rounded-3 border-0">
+                    <strong>Feedback:</strong> {{ app.rejection_reason }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="tb-card mb-3">
+            <div class="tb-card-body text-center">
+                <div class="fw-bold mb-1">Tracking ID</div>
+                <code class="fs-5 d-block mb-3">{{ app.tracking_id }}</code>
+                <button class="btn btn-sm btn-outline-secondary rounded-pill px-4" data-copy="{{ app.tracking_id }}">
+                    <i class="bi bi-copy me-1"></i>Copy ID
+                </button>
+            </div>
+        </div>
+        {% if app.status == 'accepted' %}
+        <div class="tb-card" style="border: 2px solid var(--color-primary);">
+            <div class="tb-card-body text-center">
+                <i class="bi bi-trophy-fill text-warning fs-1 mb-3 d-block"></i>
+                <h5 class="fw-bold text-success">Congratulations!</h5>
+                <p class="text-muted small">Your application has been accepted. Check your email for next steps.</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+.application-timeline { position: relative; padding: 1rem 0; }
+.timeline-item { display: flex; align-items: flex-start; gap: 1rem; padding: 0.75rem 0; position: relative; }
+.timeline-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--color-gray); border: 2px solid var(--color-gray); flex-shrink: 0; margin-top: 3px; }
+.timeline-item.active .timeline-dot { background: var(--color-primary); border-color: var(--color-primary); box-shadow: 0 0 0 4px rgba(11,110,79,0.2); }
+.timeline-item.done .timeline-dot { background: var(--color-accent); border-color: var(--color-accent); }
+</style>
+{% endblock %}
